@@ -219,9 +219,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] 1ª chamada cria arquivo; 2ª retorna mesmos valores
-- [ ] Path correto por plataforma (mock `process.platform`)
-- [ ] ~5 testes passam
+- [x] 1ª chamada cria arquivo; 2ª retorna mesmos valores
+- [x] Path correto por plataforma (mock `process.platform`)
+- [x] ~5 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -236,8 +236,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Casos: só loopback → erro claro; vEthernet + Wi-Fi → Wi-Fi; override respeitado
-- [ ] ~6 testes passam
+- [x] Casos: só loopback → erro claro; vEthernet + Wi-Fi → Wi-Fi; override respeitado
+- [x] ~6 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -252,9 +252,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (systeminformation)
 
 **Done when**:
-- [ ] Fake timers: emite a cada 2s, para ao chamar stop
-- [ ] Usa `mem.active` (não `used`)
-- [ ] ~4 testes passam
+- [x] Fake timers: emite a cada 2s, para ao chamar stop
+- [x] Usa `mem.active` (não `used`)
+- [x] ~4 testes passam
 
 **Tests**: unit · **Gate**: quick
 
