@@ -262,7 +262,7 @@ stream-deck-android/
 ### Mobile — Deck UX shell
 
 - `app.json`: `orientation: "landscape"`, `userInterfaceStyle: "dark"`, plugins `expo-camera` (texto da permissão), `expo-location`, `expo-navigation-bar` e `expo-status-bar` com `hidden`.
-- Root `_layout.tsx`: `useKeepAwake()`, `<StatusBar hidden />`, `<NavigationBar hidden />`, safe-area insets (edge-to-edge sempre ativo).
+- Root `_layout.tsx`: `useKeepAwake()`, `<StatusBar hidden />`, `useImmersiveMode()` (`NavigationBar.setVisibilityAsync('hidden')` no mount e em `AppState` `active` — `<NavigationBar hidden />` não re-chama o nativo após o Android restaurar a barra), safe-area via `ExpoRoot` (edge-to-edge sempre ativo).
 
 ---
 
