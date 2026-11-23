@@ -7,11 +7,15 @@ import {
   type Metrics,
   type Os,
 } from '@stream-deck/shared'
+import { createCatalog } from '../apps/catalog'
+import { createLauncher } from '../apps/launcher'
 import type { StartCommand } from '../cli'
 import { loadOrCreateIdentity, type Identity } from '../identity'
 import { startSampling, type MetricsSource } from '../metrics'
 import { pickLanAddress } from '../network'
-import { createServer, PortInUseError, type AgentMeta } from '../server/ws-server'
+import { platformApps, type PlatformApps } from '../platform'
+import { registerAppHandlers } from '../server/handlers'
+import { createServer, PortInUseError, type AgentMeta, type Server } from '../server/ws-server'
 import { AGENT_VERSION } from '../version'
 
 export const EXIT_PORT_IN_USE = 2
@@ -23,6 +27,7 @@ export type StartDeps = {
   log?: (message: string) => void
   logError?: (message: string) => void
   waitForShutdown?: () => Promise<void>
+  apps?: PlatformApps
 }
 
 const OS_BY_PLATFORM: Partial<Record<NodeJS.Platform, Os>> = { darwin: 'macos', win32: 'windows' }
@@ -67,6 +72,11 @@ const createMetricsGate = (onSample: (metrics: Metrics) => void, source?: Metric
   return { update, stop }
 }
 
+const registerPlatformApps = (server: Server, apps: PlatformApps) => {
+  const catalog = createCatalog(apps.listApps)
+  registerAppHandlers(server.router, { catalog, launcher: createLauncher(catalog, apps.launch) })
+}
+
 const renderPairing = async (identity: Identity, host: string, port: number): Promise<string> => {
   const payload = encodePairing({
     v: PROTOCOL_VERSION,
@@ -101,6 +111,7 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
       agent,
       onClientCountChange: metrics.update,
     })
+    registerPlatformApps(server, deps.apps ?? platformApps(platform))
     log(await renderPairing(identity, host, server.port))
     await waitForShutdown()
     metrics.stop()

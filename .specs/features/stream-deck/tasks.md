@@ -370,8 +370,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Cache respeitado (fake timers); `get` de id ausente → undefined
-- [ ] ~4 testes passam
+- [x] Cache respeitado (fake timers); `get` de id ausente → undefined
+- [x] ~4 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -386,9 +386,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Integration (plataforma mockada): cliente lista apps, abre id válido → ok; id inexistente → `not_found` sem chamar impl
-- [ ] Manual macOS: abrir app real via cliente `ws` de teste
-- [ ] ~5 testes passam
+- [x] Integration (plataforma mockada): cliente lista apps, abre id válido → ok; id inexistente → `not_found` sem chamar impl
+- [x] Manual macOS: abrir app real via cliente `ws` de teste
+- [x] ~5 testes passam
 
 **Tests**: integration · **Gate**: full
 
