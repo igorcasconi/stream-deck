@@ -436,10 +436,10 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (NetInfo)
 
 **Done when**:
-- [ ] WebSocket fake + fake timers: sequência de backoff, teto 30s, reset ao conectar
-- [ ] `request` resolve por `reqId`, rejeita em 5s
-- [ ] 4001 → `unauthorized`, sem novas tentativas
-- [ ] ~10 testes passam
+- [x] WebSocket fake + fake timers: sequência de backoff, teto 30s, reset ao conectar
+- [x] `request` resolve por `reqId`, rejeita em 5s
+- [x] 4001 → `unauthorized`, sem novas tentativas
+- [x] ~10 testes passam
 
 **Tests**: unit · **Gate**: quick
 

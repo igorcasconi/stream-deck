@@ -257,7 +257,7 @@ Fluxo: rodar agente no PC → escanear QR no celular → perfil criado → adici
 | PROF-01..05 | P1: Perfis por computador | In Tasks | In Tasks |
 | LAUNCH-01..10 | P1: Botões que abrem apps | In Tasks | Implementing |
 | TEL-01..04 | P1: CPU/RAM + data/hora | In Tasks | Implementing |
-| CONN-01..05 | P1: Conexão resiliente | In Tasks | In Tasks |
+| CONN-01..05 | P1: Conexão resiliente | In Tasks | Implementing |
 | UX-01..05 | P1: Deck dedicado | In Tasks | Implementing |
 | WTHR-01..05 | P2: Clima | In Tasks | In Tasks |
 | GRID-01..04 | P2: Grade/páginas | In Tasks | In Tasks |
