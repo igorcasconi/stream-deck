@@ -472,10 +472,10 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (expo-camera SDK 58)
 
 **Done when**:
-- [ ] Component (camera mockada): scan válido cria perfil; inválido mostra erro; scan duplicado ignorado
-- [ ] Permissão negada → botão "Abrir configurações"
+- [x] Component (camera mockada): scan válido cria perfil; inválido mostra erro; scan duplicado ignorado
+- [x] Permissão negada → botão "Abrir configurações"
 - [ ] Manual: parear com agente real (T11) em emulador/aparelho
-- [ ] ~6 testes passam
+- [x] ~6 testes passam
 
 **Tests**: component · **Gate**: full
 

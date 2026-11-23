@@ -1,5 +1,6 @@
 import '@/global.css'
 import { colors } from '@/constants/theme'
+import { useConnectionSync } from '@/features/connection/use-connection'
 import { useImmersiveMode } from '@/hooks/use-immersive-mode'
 import { useKeepAwake } from 'expo-keep-awake'
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router'
@@ -10,6 +11,7 @@ const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.
 export default function RootLayout() {
   useKeepAwake()
   useImmersiveMode()
+  useConnectionSync()
 
   return (
     <ThemeProvider value={theme}>
