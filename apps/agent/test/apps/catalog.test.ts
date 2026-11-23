@@ -1,0 +1,59 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CATALOG_TTL_MS, createCatalog } from '../../src/apps/catalog'
+
+const safari = { id: 'com.apple.Safari', name: 'Safari' }
+const notes = { id: 'com.apple.Notes', name: 'Notes' }
+
+describe('createCatalog', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('caches the list for the TTL', async () => {
+    const listApps = vi.fn().mockResolvedValue([safari])
+    const catalog = createCatalog(listApps)
+
+    await catalog.list()
+    vi.advanceTimersByTime(CATALOG_TTL_MS - 1)
+    await catalog.list()
+
+    expect(listApps).toHaveBeenCalledOnce()
+  })
+
+  it('rescans after the TTL expires', async () => {
+    const listApps = vi.fn().mockResolvedValueOnce([safari]).mockResolvedValueOnce([safari, notes])
+    const catalog = createCatalog(listApps)
+
+    await catalog.list()
+    vi.advanceTimersByTime(CATALOG_TTL_MS)
+
+    await expect(catalog.list()).resolves.toEqual([safari, notes])
+    expect(listApps).toHaveBeenCalledTimes(2)
+  })
+
+  it('shares one scan between concurrent callers', async () => {
+    const listApps = vi.fn().mockResolvedValue([safari])
+    const catalog = createCatalog(listApps)
+
+    await Promise.all([catalog.list(), catalog.list()])
+
+    expect(listApps).toHaveBeenCalledOnce()
+  })
+
+  it('get finds listed apps and returns undefined for unknown ids', async () => {
+    const catalog = createCatalog(vi.fn().mockResolvedValue([safari]))
+
+    expect(catalog.get(safari.id)).toBeUndefined()
+    await catalog.list()
+
+    expect(catalog.get(safari.id)).toEqual(safari)
+    expect(catalog.get('com.example.Missing')).toBeUndefined()
+  })
+
+  it('retries on the next call when a scan fails', async () => {
+    const listApps = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue([safari])
+    const catalog = createCatalog(listApps)
+
+    await expect(catalog.list()).rejects.toThrow('boom')
+    await expect(catalog.list()).resolves.toEqual([safari])
+  })
+})
