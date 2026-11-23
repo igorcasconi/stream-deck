@@ -1,12 +1,14 @@
 import { render, screen } from '@testing-library/react-native'
 import { setVisibilityAsync } from 'expo-navigation-bar'
 import { useKeepAwake } from 'expo-keep-awake'
+import { setStatusBarHidden } from 'expo-status-bar'
 import { AppState, type AppStateStatus } from 'react-native'
 import RootLayout from '@/app/_layout'
 
 jest.mock('@/global.css', () => ({}))
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }))
 jest.mock('expo-navigation-bar', () => ({ setVisibilityAsync: jest.fn(() => Promise.resolve()) }))
+jest.mock('expo-status-bar', () => ({ StatusBar: () => null, setStatusBarHidden: jest.fn() }))
 jest.mock('expo-router', () => {
   const { Text } = jest.requireActual('react-native')
   return {
@@ -38,11 +40,12 @@ describe('RootLayout', () => {
     expect(useKeepAwake).toHaveBeenCalled()
   })
 
-  it('hides the navigation bar on mount and again when the app becomes active', async () => {
+  it('hides the system bars on mount and again when the app becomes active', async () => {
     const emit = captureAppStateListener()
     await render(<RootLayout />)
     expect(setVisibilityAsync).toHaveBeenCalledTimes(1)
     expect(setVisibilityAsync).toHaveBeenLastCalledWith('hidden')
+    expect(setStatusBarHidden).toHaveBeenCalledTimes(1)
 
     emit('background')
     expect(setVisibilityAsync).toHaveBeenCalledTimes(1)
@@ -50,5 +53,7 @@ describe('RootLayout', () => {
     emit('active')
     expect(setVisibilityAsync).toHaveBeenCalledTimes(2)
     expect(setVisibilityAsync).toHaveBeenLastCalledWith('hidden')
+    expect(setStatusBarHidden).toHaveBeenCalledTimes(2)
+    expect(setStatusBarHidden).toHaveBeenLastCalledWith(true, 'none')
   })
 })
