@@ -1,4 +1,5 @@
 import { runCli, type Handlers } from './cli'
+import { runStart } from './commands/start'
 
 const notImplemented = async (): Promise<number> => {
   console.error('Not implemented yet')
@@ -6,7 +7,7 @@ const notImplemented = async (): Promise<number> => {
 }
 
 const handlers: Handlers = {
-  start: notImplemented,
+  start: runStart,
   pair: notImplemented,
   install: notImplemented,
   uninstall: notImplemented,

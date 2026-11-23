@@ -287,10 +287,10 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (qrcode)
 
 **Done when**:
-- [ ] Integration: processo sobe em porta efêmera, cliente autentica e recebe `metrics` em ≤ 2.5s
-- [ ] Porta ocupada → exit code 2
+- [x] Integration: processo sobe em porta efêmera, cliente autentica e recebe `metrics` em ≤ 2.5s
+- [x] Porta ocupada → exit code 2
 - [ ] Manual: `node dist/agent.js start` mostra QR legível
-- [ ] ~4 testes passam
+- [x] ~4 testes passam
 
 **Tests**: integration · **Gate**: full
 
