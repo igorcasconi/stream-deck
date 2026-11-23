@@ -153,8 +153,9 @@ stream-deck-android/
 - **Purpose**: Aceitar conexões, autenticar, rotear mensagens, fazer broadcast de métricas para clientes autenticados.
 - **Location**: `apps/agent/src/server/`
 - **Interfaces**:
-  - `createServer({ port, identity, catalog, launcher, metrics }): Promise<Server>` — falha com erro claro se `EADDRINUSE` (exit code 2).
+  - `createServer({ port, host?, identity, agent, router?, onClientCountChange? }): Promise<Server>` (catalog/launcher entram como handlers do router no T17; métricas via `server.broadcast` no T11) — falha com erro claro se `EADDRINUSE` (exit code 2).
   - Auth: primeira mensagem DEVE ser `auth` em ≤ `AUTH_TIMEOUT_MS`; comparação com `crypto.timingSafeEqual`; falha → `auth.error` + close 4001.
+  - Protocolo divergente → `auth.error` (`protocol_mismatch`) + close 4001. Timeout de auth → close 4008.
   - Router: `apps.list` → catalog; `app.open` → launcher; mensagem inválida → `error`.
   - Heartbeat: ping do `ws` a cada 10s; cliente sem pong é encerrado.
 - **Dependencies**: `ws`.
@@ -224,6 +225,7 @@ stream-deck-android/
   - Backoff: 1s, 2s, 4s… teto 30s, jitter ±20%.
   - `AppState` → `active`: reconecta imediatamente (zera backoff). `NetInfo` sem Wi-Fi → `offline`.
   - Close 4001 (token inválido) → status `unauthorized`, sem retry; UI pede re-scan.
+  - Close 4008 (auth não enviado em `AUTH_TIMEOUT_MS`) → erro transitório, segue backoff normal (não é `unauthorized`).
   - Status: `idle | connecting | online | reconnecting | offline | unauthorized`.
 - **Dependencies**: WebSocket nativo do RN, `@react-native-community/netinfo`.
 

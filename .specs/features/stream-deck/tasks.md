@@ -269,10 +269,10 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (ws)
 
 **Done when**:
-- [ ] Integration: token válido → `auth.ok` com `AgentInfo`; inválido → close 4001; sem auth em 3s → close
-- [ ] 2 clientes autenticados recebem broadcast
-- [ ] Mensagem antes do auth / malformada → `error`, sem crash
-- [ ] ~8 testes passam
+- [x] Integration: token válido → `auth.ok` com `AgentInfo`; inválido → close 4001; sem auth em 3s → close
+- [x] 2 clientes autenticados recebem broadcast
+- [x] Mensagem antes do auth / malformada → `error`, sem crash
+- [x] ~8 testes passam
 
 **Tests**: integration · **Gate**: quick
 
