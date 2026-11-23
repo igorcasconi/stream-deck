@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.29",
+    "@react-native-community/netinfo": "12.0.1",
     "@stream-deck/shared": "0.1.0",
     "expo": "~58.0.26",
     "expo-camera": "~58.0.14",
