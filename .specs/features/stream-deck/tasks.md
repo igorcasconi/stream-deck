@@ -167,9 +167,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (esbuild)
 
 **Done when**:
-- [ ] `npm run build -w apps/agent` gera `dist/agent.js` executável com `node`
-- [ ] Parse de args testado (subcomando desconhecido → uso + exit 1)
-- [ ] ~5 testes passam
+- [x] `npm run build -w apps/agent` gera `dist/agent.js` executável com `node`
+- [x] Parse de args testado (subcomando desconhecido → uso + exit 1)
+- [x] ~5 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -186,9 +186,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 
 **Done when**:
 - [ ] `npx expo-doctor` sem erros
-- [ ] `npx expo run:android` (dev build) abre tela inicial em emulador
-- [ ] Import de `@stream-deck/shared` resolve no app
-- [ ] 1 teste de render smoke passa
+- [x] `npx expo run:android` (dev build) abre tela inicial em emulador
+- [x] Import de `@stream-deck/shared` resolve no app
+- [x] 1 teste de render smoke passa
 
 **Tests**: component · **Gate**: build
 
