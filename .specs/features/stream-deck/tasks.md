@@ -305,8 +305,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] fs/execFile mockados: lista correta, app sem bundleId ignorado, duplicado removido
-- [ ] ~5 testes passam
+- [x] fs/execFile mockados: lista correta, app sem bundleId ignorado, duplicado removido
+- [x] ~5 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -338,8 +338,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Args exatos verificados; erro mapeado
-- [ ] ~3 testes passam
+- [x] Args exatos verificados; erro mapeado
+- [x] ~3 testes passam
 
 **Tests**: unit · **Gate**: quick
 
