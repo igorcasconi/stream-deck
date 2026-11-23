@@ -1,0 +1,59 @@
+import { z } from 'zod'
+import { PROTOCOL_VERSION } from './constants'
+import { parseJsonWith } from './parse-json'
+
+const nonEmpty = z.string().min(1)
+
+export const osSchema = z.enum(['windows', 'macos'])
+
+export const agentInfoSchema = z.object({
+  agentId: nonEmpty,
+  hostname: nonEmpty,
+  os: osSchema,
+  agentVersion: nonEmpty,
+})
+
+export const appEntrySchema = z.object({ id: nonEmpty, name: nonEmpty })
+
+export const metricsSchema = z.object({
+  cpu: z.number().min(0),
+  memUsed: z.number().min(0),
+  memTotal: z.number().min(0),
+  ts: z.number(),
+})
+
+export const clientMessageSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('auth'), token: nonEmpty, protocol: z.literal(PROTOCOL_VERSION) }),
+  z.object({ type: z.literal('apps.list'), reqId: nonEmpty }),
+  z.object({ type: z.literal('app.open'), reqId: nonEmpty, appId: nonEmpty }),
+  z.object({ type: z.literal('app.icon'), reqId: nonEmpty, appId: nonEmpty }),
+])
+
+export const agentMessageSchema = z.union([
+  z.object({ type: z.literal('auth.ok'), info: agentInfoSchema }),
+  z.object({
+    type: z.literal('auth.error'),
+    reason: z.enum(['invalid_token', 'protocol_mismatch']),
+  }),
+  z.object({ type: z.literal('metrics'), data: metricsSchema }),
+  z.object({ type: z.literal('apps.list.result'), reqId: nonEmpty, apps: z.array(appEntrySchema) }),
+  z.object({ type: z.literal('app.open.result'), reqId: nonEmpty, ok: z.literal(true) }),
+  z.object({
+    type: z.literal('app.open.result'),
+    reqId: nonEmpty,
+    ok: z.literal(false),
+    error: z.enum(['not_found', 'launch_failed']),
+  }),
+  z.object({ type: z.literal('app.icon.result'), reqId: nonEmpty, png: z.string().nullable() }),
+  z.object({ type: z.literal('error'), reqId: nonEmpty.optional(), message: z.string() }),
+])
+
+export type Os = z.infer<typeof osSchema>
+export type AgentInfo = z.infer<typeof agentInfoSchema>
+export type AppEntry = z.infer<typeof appEntrySchema>
+export type Metrics = z.infer<typeof metricsSchema>
+export type ClientMessage = z.infer<typeof clientMessageSchema>
+export type AgentMessage = z.infer<typeof agentMessageSchema>
+
+export const parseClientMessage = parseJsonWith(clientMessageSchema)
+export const parseAgentMessage = parseJsonWith(agentMessageSchema)
