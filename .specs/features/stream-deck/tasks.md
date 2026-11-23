@@ -403,8 +403,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (react-native-mmkv v4)
 
 **Done when**:
-- [ ] Mock MMKV: set/get/remove via adapter
-- [ ] ~3 testes passam
+- [x] Mock MMKV: set/get/remove via adapter
+- [x] ~3 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -419,9 +419,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (expo-navigation-bar, expo-status-bar, keep-awake SDK 58)
 
 **Done when**:
-- [ ] Component test: layout renderiza; keep-awake e setHidden chamados (mocks)
-- [ ] Manual (emulador): paisagem, sem barras, tela não apaga
-- [ ] ~3 testes passam
+- [x] Component test: layout renderiza; keep-awake e setHidden chamados (mocks)
+- [x] Manual (emulador): paisagem, sem barras, tela não apaga
+- [x] ~3 testes passam
 
 **Tests**: component · **Gate**: quick
 
@@ -454,10 +454,10 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Re-pair com mesmo `agentId` atualiza host/porta/token e mantém botões
-- [ ] remove ativo → ativo passa para outro ou null
-- [ ] Rehydrate restaura estado
-- [ ] ~10 testes passam
+- [x] Re-pair com mesmo `agentId` atualiza host/porta/token e mantém botões
+- [x] remove ativo → ativo passa para outro ou null
+- [x] Rehydrate restaura estado
+- [x] ~10 testes passam
 
 **Tests**: unit · **Gate**: quick
 
