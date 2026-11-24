@@ -76,7 +76,7 @@ function MuteControls({ profileId }: { profileId: ProfileId }) {
 export function HomeScreen({ profileId }: { profileId: ProfileId }) {
   return (
     <View style={{ paddingBottom: TAB_BAR_SPACE }} className="flex-1 gap-4 bg-neutral-950 p-4">
-      <View className="flex-row gap-4">
+      <View className="flex-1 flex-row gap-4">
         <MetricCharts profileId={profileId} />
         <MuteControls profileId={profileId} />
       </View>

@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native'
 import { AreaChart } from '../area-chart'
 
 describe('AreaChart', () => {
-  it('draws the area and line once its width is measured', async () => {
-    await render(<AreaChart values={[0, 100]} color="#3b82f6" height={100} />)
+  it('draws the area and line once its size is measured', async () => {
+    await render(<AreaChart values={[0, 100]} color="#3b82f6" />)
     expect(screen.getByTestId('area-chart-line').props.d).toBe('')
 
     await fireEvent(screen.getByTestId('area-chart'), 'layout', {

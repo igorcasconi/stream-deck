@@ -1,8 +1,6 @@
 import { Text, View } from 'react-native'
 import { AreaChart } from './area-chart'
 
-const CHART_HEIGHT = 48
-
 interface MetricCardProps {
   title: string
   value: string
@@ -24,7 +22,7 @@ export function MetricCard({ title, value, series, color, dimmed }: MetricCardPr
         <Text className="text-sm font-semibold text-neutral-400">{title}</Text>
         <Text className="text-xl font-bold text-white">{value}</Text>
       </View>
-      <AreaChart values={series} color={color} height={CHART_HEIGHT} />
+      <AreaChart values={series} color={color} />
     </View>
   )
 }
