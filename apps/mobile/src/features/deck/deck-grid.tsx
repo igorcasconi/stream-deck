@@ -1,0 +1,57 @@
+import { Pressable, Text, View } from 'react-native'
+import type { DeckButton as DeckButtonData, DeckSlot, ProfileId } from '@/features/profiles/store'
+import { GRID } from '@/features/profiles/store'
+import { DeckButton } from './deck-button'
+
+interface DeckGridProps {
+  profileId: ProfileId
+  slots: readonly DeckSlot[]
+  online: boolean
+  onAdd: (slot: number) => void
+  onEdit: (button: DeckButtonData) => void
+  onRemove: (button: DeckButtonData) => void
+}
+
+const ROWS = Array.from({ length: GRID.rows }, (_, row) =>
+  Array.from({ length: GRID.cols }, (_, col) => row * GRID.cols + col),
+)
+
+function EmptySlot({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Adicionar app"
+      onPress={onPress}
+      className="flex-1 items-center justify-center rounded-xl border-2 border-dashed border-neutral-800 active:bg-neutral-900"
+    >
+      <Text className="text-3xl text-neutral-600">+</Text>
+    </Pressable>
+  )
+}
+
+export function DeckGrid({ profileId, slots, online, onAdd, onEdit, onRemove }: DeckGridProps) {
+  const renderSlot = (index: number) => {
+    const button = slots[index]
+    if (!button) return <EmptySlot key={index} onPress={() => onAdd(index)} />
+    return (
+      <DeckButton
+        key={button.id}
+        profileId={profileId}
+        button={button}
+        online={online}
+        onEdit={() => onEdit(button)}
+        onRemove={() => onRemove(button)}
+      />
+    )
+  }
+
+  return (
+    <View className="flex-1 gap-3 p-4">
+      {ROWS.map((row) => (
+        <View key={row[0]} className="flex-1 flex-row gap-3">
+          {row.map(renderSlot)}
+        </View>
+      ))}
+    </View>
+  )
+}
