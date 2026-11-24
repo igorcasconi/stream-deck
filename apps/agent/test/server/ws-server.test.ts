@@ -6,6 +6,7 @@ import { createRouter } from '../../src/server/router'
 import {
   CLOSE_AUTH_TIMEOUT,
   CLOSE_UNAUTHORIZED,
+  MAX_CLIENT_MESSAGE_BYTES,
   PortInUseError,
   createServer,
   type Server,
@@ -76,6 +77,14 @@ describe('createServer', () => {
     const client = await open(await start({ authTimeoutMs: 50 }))
 
     expect(await client.closed).toBe(CLOSE_AUTH_TIMEOUT)
+  })
+
+  it('drops oversized messages before auth (1009 Message Too Big)', async () => {
+    const client = await open(await start())
+
+    client.send('x'.repeat(MAX_CLIENT_MESSAGE_BYTES + 1))
+
+    expect(await client.closed).toBe(1009)
   })
 
   it('answers error to messages before auth and malformed input, without crashing', async () => {

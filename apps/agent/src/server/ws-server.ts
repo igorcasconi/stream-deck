@@ -14,6 +14,8 @@ import { createRouter, errorMessage, type Router } from './router'
 export const HEARTBEAT_INTERVAL_MS = 10_000
 export const CLOSE_UNAUTHORIZED = 4001
 export const CLOSE_AUTH_TIMEOUT = 4008
+/** Client messages are tiny (< 200 B); anything bigger is dropped before auth (ws closes with 1009). */
+export const MAX_CLIENT_MESSAGE_BYTES = 16 * 1024
 
 export class PortInUseError extends Error {
   readonly code = 'EADDRINUSE'
@@ -85,7 +87,7 @@ export const createServer = async ({
 }: ServerOptions): Promise<Server> => {
   const http = createHttpServer()
   const boundPort = await listen(http, port, host)
-  const wss = new WebSocketServer({ server: http })
+  const wss = new WebSocketServer({ server: http, maxPayload: MAX_CLIENT_MESSAGE_BYTES })
   const clients = new Map<WebSocket, ClientState>()
   const info: AgentInfo = { agentId: identity.agentId, ...agent }
 
