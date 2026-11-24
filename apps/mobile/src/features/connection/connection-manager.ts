@@ -132,6 +132,8 @@ export const createConnectionManager = ({
         return store.getState().setMetrics(id, msg.data)
       case 'audio.state':
         return store.getState().setAudio(id, msg.state)
+      case 'media.state':
+        return store.getState().setMedia(id, msg.media, msg.artwork)
       default:
         return settle(session, msg)
     }

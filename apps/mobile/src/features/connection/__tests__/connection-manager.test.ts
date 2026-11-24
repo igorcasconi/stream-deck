@@ -94,6 +94,40 @@ describe('ConnectionManager', () => {
     expect(store.getState().connections.p1.audio).toBeNull()
   })
 
+  it('stores now playing, keeping the artwork until the agent replaces or clears it', () => {
+    const { store, manager } = setup()
+    manager.connect(target)
+    FakeWebSocket.last.accept()
+    const media = {
+      title: 'Ogum Ogum',
+      artist: 'Criolo',
+      album: 'Sobre Viver',
+      appName: 'Google Chrome',
+      durationSec: 230,
+      elapsedSec: 0,
+      elapsedAt: 1,
+      playing: true,
+    }
+    const artwork = { mime: 'image/jpeg', data: '/9j/' }
+    const current = () => store.getState().connections.p1.media
+
+    FakeWebSocket.last.receive({ type: 'media.state', media, artwork })
+    expect(current()).toEqual({ ...media, artwork })
+
+    FakeWebSocket.last.receive({ type: 'media.state', media: { ...media, playing: false } })
+    expect(current()).toEqual({ ...media, playing: false, artwork })
+
+    FakeWebSocket.last.receive({ type: 'media.state', media, artwork: null })
+    expect(current()?.artwork).toBeNull()
+
+    FakeWebSocket.last.receive({ type: 'media.state', media: null, artwork: null })
+    expect(current()).toBeNull()
+
+    FakeWebSocket.last.receive({ type: 'media.state', media, artwork })
+    manager.disconnect('p1')
+    expect(current()).toBeNull()
+  })
+
   it('close 4001 → unauthorized with no further attempts', () => {
     const { manager, status } = setup()
     manager.connect(target)

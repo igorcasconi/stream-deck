@@ -1,10 +1,13 @@
-import type { AgentInfo, AudioState, Metrics } from '@stream-deck/shared'
+import type { AgentInfo, Artwork, AudioState, MediaState, Metrics } from '@stream-deck/shared'
 import { create } from 'zustand'
 import { appendSample } from '@/features/metrics/history'
 import type { ProfileId } from '@/features/profiles/store'
 
 export type ConnectionStatus =
   'idle' | 'connecting' | 'online' | 'reconnecting' | 'offline' | 'unauthorized'
+
+/** Now playing plus its artwork (kept across updates that omit it). */
+export type MediaView = MediaState & { artwork: Artwork | null }
 
 export interface ProfileConnection {
   status: ConnectionStatus
@@ -13,6 +16,8 @@ export interface ProfileConnection {
   history: Metrics[]
   /** Mute state pushed by the agent; null until received (or unsupported). */
   audio: AudioState | null
+  /** Now playing pushed by the agent; null when nothing plays (or unsupported). */
+  media: MediaView | null
   info: AgentInfo | null
 }
 
@@ -25,7 +30,9 @@ export interface ConnectionActions {
   setInfo: (id: ProfileId, info: AgentInfo) => void
   setMetrics: (id: ProfileId, metrics: Metrics) => void
   setAudio: (id: ProfileId, audio: AudioState) => void
-  /** Back to idle and forget live state: metrics, audio (info and history are kept). */
+  /** `artwork` undefined keeps the current one; null clears it. */
+  setMedia: (id: ProfileId, media: MediaState | null, artwork?: Artwork | null) => void
+  /** Back to idle and forget live state: metrics, audio, media (info and history are kept). */
   reset: (id: ProfileId) => void
 }
 
@@ -36,6 +43,7 @@ export const IDLE_CONNECTION: ProfileConnection = {
   metrics: null,
   history: [],
   audio: null,
+  media: null,
   info: null,
 }
 
@@ -72,7 +80,14 @@ export const createConnectionStore = () =>
         }),
       ),
     setAudio: (id, audio) => set((state) => patch(state, id, { audio })),
-    reset: (id) => set((state) => patch(state, id, { status: 'idle', metrics: null, audio: null })),
+    setMedia: (id, media, artwork) =>
+      set((state) => {
+        const current = selectConnection(id)(state).media
+        const kept = artwork === undefined ? (current?.artwork ?? null) : artwork
+        return patch(state, id, { media: media && { ...media, artwork: kept } })
+      }),
+    reset: (id) =>
+      set((state) => patch(state, id, { status: 'idle', metrics: null, audio: null, media: null })),
   }))
 
 export type ConnectionStoreApi = ReturnType<typeof createConnectionStore>
