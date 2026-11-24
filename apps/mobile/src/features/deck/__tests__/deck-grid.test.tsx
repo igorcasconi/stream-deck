@@ -20,7 +20,7 @@ const slotsWith = (entries: Record<number, DeckSlot>): DeckSlot[] =>
 
 const setup = async (slots: DeckSlot[] = slotsWith({})) => {
   const handlers = { onAdd: jest.fn(), onEdit: jest.fn(), onRemove: jest.fn() }
-  await render(<DeckGrid profileId="p1" grid={GRID} slots={slots} online {...handlers} />)
+  await render(<DeckGrid profileId="p1" grid={GRID} page={0} slots={slots} online {...handlers} />)
   return handlers
 }
 

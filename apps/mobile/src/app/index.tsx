@@ -1,6 +1,6 @@
 import type { AppEntry } from '@stream-deck/shared'
 import { useState } from 'react'
-import { View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { ConnectionBanner } from '@/features/connection/components/connection-banner'
 import { useConnection } from '@/features/connection/use-connection'
 import { AppPicker } from '@/features/deck/app-picker'
@@ -19,6 +19,8 @@ function Deck({ profile }: { profile: Profile }) {
   const addButton = useProfilesStore((s) => s.addButton)
   const updateButton = useProfilesStore((s) => s.updateButton)
   const removeButton = useProfilesStore((s) => s.removeButton)
+  const moveButton = useProfilesStore((s) => s.moveButton)
+  const [organizing, setOrganizing] = useState(false)
   const [pickerAt, setPickerAt] = useState<SlotPosition | null>(null)
   const [editing, setEditing] = useState<DeckButton | null>(null)
 
@@ -38,14 +40,25 @@ function Deck({ profile }: { profile: Profile }) {
       <DeckStatusBar profileId={profile.id} />
       <ProfileSwitcher />
       <ConnectionBanner status={status} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setOrganizing((on) => !on)}
+        className="self-end px-4 py-2"
+      >
+        <Text className="text-sm font-semibold text-blue-400">
+          {organizing ? 'Concluir' : 'Organizar'}
+        </Text>
+      </Pressable>
       <DeckPager
         profileId={profile.id}
         grid={profile.grid}
         pages={profile.pages}
         online={status === 'online'}
+        editing={organizing}
         onAdd={setPickerAt}
         onEdit={setEditing}
         onRemove={(button) => removeButton(profile.id, button.id)}
+        onMove={(from, to) => moveButton(profile.id, from, to)}
       />
       <AppPicker
         visible={pickerAt !== null}

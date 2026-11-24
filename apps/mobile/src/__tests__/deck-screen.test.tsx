@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { router } from 'expo-router'
 import type { AlertButton } from 'react-native'
 import { Alert } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { createGestureController } from 'react-native-gesture-handler/jest-utils'
 import DeckScreen from '@/app/index'
 import { connectionManager } from '@/features/connection/connection-manager'
 import { useConnectionStore } from '@/features/connection/store'
@@ -90,6 +92,29 @@ describe('DeckScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Salvar' }))
     expect(firstSlot()?.label).toBe('Web')
     expect(screen.getByRole('button', { name: 'Web' })).toBeTruthy()
+  })
+
+  it('organizing: dragging a button to another slot moves it in the store', async () => {
+    useProfilesStore.getState().addButton('a', 0, { appId: SAFARI.id, appName: 'Safari' })
+    await render(<DeckScreen />, { wrapper: GestureHandlerRootView })
+    await fireEvent.press(screen.getByRole('button', { name: 'Organizar' }))
+    // 3×5 grid in a 652×400 area: slot 1 spans x 142–256, y 16–131
+    await fireEvent(screen.getByTestId('deck-area'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 652, height: 400 } },
+    })
+    const safari = firstSlot()?.id ?? ''
+    const pan = createGestureController(`drag-${safari}`)
+    await act(async () => {
+      pan.begin({ x: 10, y: 10, absoluteX: 60, absoluteY: 60 })
+      pan.activate({ x: 10, y: 10, absoluteX: 60, absoluteY: 60 })
+      pan.update({ absoluteX: 200, absoluteY: 70 })
+      pan.end({ absoluteX: 200, absoluteY: 70 })
+    })
+    const [page] = useProfilesStore.getState().profiles.a.pages
+    expect(page[0]).toBeNull()
+    expect(page[1]).toMatchObject({ id: safari, appName: 'Safari' })
+    await fireEvent.press(screen.getByRole('button', { name: 'Concluir' }))
+    expect(screen.getByRole('button', { name: 'Organizar' })).toBeTruthy()
   })
 })
 

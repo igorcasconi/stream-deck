@@ -2,15 +2,20 @@ import { Pressable, Text, View } from 'react-native'
 import type { Grid } from '@/features/profiles/grid-layout'
 import type { DeckButton as DeckButtonData, DeckSlot, ProfileId } from '@/features/profiles/store'
 import { DeckButton } from './deck-button'
+import { DraggableSlot } from './draggable-slot'
+import type { DeckDrag } from './use-deck-drag'
 
 interface DeckGridProps {
   profileId: ProfileId
   grid: Grid
+  page: number
   slots: readonly DeckSlot[]
   online: boolean
   onAdd: (slot: number) => void
   onEdit: (button: DeckButtonData) => void
   onRemove: (button: DeckButtonData) => void
+  /** Edit mode: filled slots are dragged instead of tapped. */
+  drag?: DeckDrag
 }
 
 /** Slot indexes per row, row-major. */
@@ -35,16 +40,18 @@ function EmptySlot({ onPress }: { onPress: () => void }) {
 export function DeckGrid({
   profileId,
   grid,
+  page,
   slots,
   online,
   onAdd,
   onEdit,
   onRemove,
+  drag,
 }: DeckGridProps) {
   const renderSlot = (index: number) => {
     const button = slots[index]
     if (!button) return <EmptySlot key={index} onPress={() => onAdd(index)} />
-    return (
+    const face = (
       <DeckButton
         key={button.id}
         profileId={profileId}
@@ -53,6 +60,12 @@ export function DeckGrid({
         onEdit={() => onEdit(button)}
         onRemove={() => onRemove(button)}
       />
+    )
+    if (!drag) return face
+    return (
+      <DraggableSlot key={button.id} drag={drag} position={{ page, slot: index }} button={button}>
+        {face}
+      </DraggableSlot>
     )
   }
 
