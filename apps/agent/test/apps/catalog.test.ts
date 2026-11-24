@@ -19,15 +19,34 @@ describe('createCatalog', () => {
     expect(listApps).toHaveBeenCalledOnce()
   })
 
-  it('rescans after the TTL expires', async () => {
+  it('after the TTL serves the stale list at once and rescans in the background', async () => {
     const listApps = vi.fn().mockResolvedValueOnce([safari]).mockResolvedValueOnce([safari, notes])
     const catalog = createCatalog(listApps)
 
     await catalog.list()
     vi.advanceTimersByTime(CATALOG_TTL_MS)
 
+    await expect(catalog.list()).resolves.toEqual([safari])
+    expect(listApps).toHaveBeenCalledTimes(2)
     await expect(catalog.list()).resolves.toEqual([safari, notes])
     expect(listApps).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps serving the stale list when a background rescan fails', async () => {
+    const listApps = vi
+      .fn()
+      .mockResolvedValueOnce([safari])
+      .mockRejectedValueOnce(new Error('plutil died'))
+      .mockResolvedValueOnce([safari, notes])
+    const catalog = createCatalog(listApps)
+
+    await catalog.list()
+    vi.advanceTimersByTime(CATALOG_TTL_MS)
+
+    await expect(catalog.list()).resolves.toEqual([safari])
+    await expect(catalog.find(safari.id)).resolves.toEqual(safari)
+    await vi.waitFor(() => expect(listApps).toHaveBeenCalledTimes(3))
+    await expect(catalog.list()).resolves.toEqual([safari, notes])
   })
 
   it('shares one scan between concurrent callers', async () => {

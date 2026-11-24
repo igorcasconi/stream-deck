@@ -19,8 +19,7 @@ export const createCatalog = (
   // Concurrent callers share one in-flight scan
   let pending: Promise<AppEntry[]> | undefined
 
-  const isFresh = (current: Snapshot | undefined): current is Snapshot =>
-    current !== undefined && Date.now() - current.at < ttlMs
+  const isFresh = (current: Snapshot) => Date.now() - current.at < ttlMs
 
   const refresh = async (): Promise<AppEntry[]> => {
     try {
@@ -32,10 +31,15 @@ export const createCatalog = (
     }
   }
 
+  // Stale-while-revalidate: an expired snapshot is still served while a rescan runs in the
+  // background, so app.open / app.icon never wait for a multi-second scan. Only a cold start waits
   const list = () => {
+    if (!snapshot) return (pending ??= refresh())
     if (isFresh(snapshot)) return Promise.resolve(snapshot.apps)
+    // A failed background rescan keeps the old snapshot; the next call retries
     pending ??= refresh()
-    return pending
+    pending.catch(() => undefined)
+    return Promise.resolve(snapshot.apps)
   }
 
   return {
