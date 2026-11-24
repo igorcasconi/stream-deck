@@ -4,6 +4,8 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AgentMessage } from '@stream-deck/shared'
+import type { VolumeApi, VolumeReading } from '../../src/audio/volume-api'
 import { loadOrCreateIdentity } from '../../src/identity'
 import { EXIT_PORT_IN_USE, runStart, type StartDeps } from '../../src/commands/start'
 import type { MetricsSource } from '../../src/metrics'
@@ -14,6 +16,28 @@ const HOST = '127.0.0.1'
 const fakeSource: MetricsSource = {
   currentLoad: async () => ({ currentLoad: 12.5 }),
   mem: async () => ({ active: 4_000, total: 16_000 }),
+}
+
+// In-memory Mac volume: setters change what the next read returns
+const fakeVolume = (): VolumeApi => {
+  let reading: VolumeReading = { outputMuted: false, inputVolume: 40 }
+  return {
+    read: async () => reading,
+    setOutputMuted: async (outputMuted) => {
+      reading = { ...reading, outputMuted }
+    },
+    setInputVolume: async (inputVolume) => {
+      reading = { ...reading, inputVolume }
+    },
+  }
+}
+
+// Skips interleaved pushes (metrics, audio) until a message of `type` arrives
+const nextOfType = async <T extends AgentMessage['type']>(client: TestClient, type: T) => {
+  for (;;) {
+    const message = await client.next()
+    if (message.type === type) return message as Extract<AgentMessage, { type: T }>
+  }
 }
 
 const deferred = () => {
@@ -59,6 +83,8 @@ describe('runStart', () => {
         log: (message) => logs.push(message),
         logError: (message) => errors.push(message),
         waitForShutdown: () => shutdown.promise,
+        // No real osascript in tests; audio tests pass a fake volume
+        controls: { volume: null },
         ...overrides,
       },
     )
@@ -129,5 +155,60 @@ describe('runStart', () => {
     const agent = launch({ platform: 'linux' })
     await expect(agent.exit).resolves.toBe(1)
     expect(agent.errors.join('\n')).toContain('Unsupported platform: linux')
+  })
+
+  describe('audio', () => {
+    const authed = async (port: number) => {
+      const client = await connect(port)
+      clients.push(client)
+      const { token } = await loadOrCreateIdentity({ dir })
+      client.auth(token)
+      expect((await client.next()).type).toBe('auth.ok')
+      return client
+    }
+
+    it('pushes the audio state to a client right after it authenticates', async () => {
+      const agent = launch({ controls: { volume: fakeVolume() } })
+      const client = await authed(await agent.port())
+      expect(await nextOfType(client, 'audio.state')).toEqual({
+        type: 'audio.state',
+        state: { outputMuted: false, inputMuted: false },
+      })
+      agent.stop()
+      await expect(agent.exit).resolves.toBe(0)
+    })
+
+    it('replays the current state to a client that joins later', async () => {
+      const agent = launch({ controls: { volume: fakeVolume() } })
+      const port = await agent.port()
+      await nextOfType(await authed(port), 'audio.state')
+      const late = await authed(port)
+      expect((await nextOfType(late, 'audio.state')).state.outputMuted).toBe(false)
+      agent.stop()
+      await expect(agent.exit).resolves.toBe(0)
+    })
+
+    it('answers audio.mute with the new state and broadcasts it', async () => {
+      const agent = launch({ controls: { volume: fakeVolume() } })
+      const client = await authed(await agent.port())
+      await nextOfType(client, 'audio.state')
+      client.send({ type: 'audio.mute', reqId: 'r1', target: 'input', muted: true })
+      expect(await nextOfType(client, 'audio.mute.result')).toEqual({
+        type: 'audio.mute.result',
+        reqId: 'r1',
+        state: { outputMuted: false, inputMuted: true },
+      })
+      agent.stop()
+      await expect(agent.exit).resolves.toBe(0)
+    })
+
+    it('answers error to audio.mute where volume control is unavailable', async () => {
+      const agent = launch()
+      const client = await authed(await agent.port())
+      client.send({ type: 'audio.mute', reqId: 'r1', target: 'output', muted: true })
+      expect(await nextOfType(client, 'error')).toMatchObject({ reqId: 'r1' })
+      agent.stop()
+      await expect(agent.exit).resolves.toBe(0)
+    })
   })
 })

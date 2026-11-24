@@ -1,3 +1,4 @@
+import type { AudioMonitor } from '../audio/audio-monitor'
 import type { Catalog } from '../apps/catalog'
 import type { Launcher } from '../apps/launcher'
 import type { Router } from './router'
@@ -29,5 +30,17 @@ export const registerAppHandlers = (
   router.register('app.icon', async ({ reqId, appId }) => {
     const png = (await catalog.find(appId)) ? await icon(appId) : null
     return { type: 'app.icon.result', reqId, png }
+  })
+}
+
+export type ControlHandlerDeps = {
+  /** Null where the platform has no volume control (Windows for now). */
+  audio: AudioMonitor | null
+}
+
+export const registerControlHandlers = (router: Router, { audio }: ControlHandlerDeps): void => {
+  router.register('audio.mute', async ({ reqId, target, muted }) => {
+    if (!audio) throw new Error('Audio control is not supported on this platform')
+    return { type: 'audio.mute.result', reqId, state: await audio.setMuted(target, muted) }
   })
 }

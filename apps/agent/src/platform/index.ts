@@ -1,7 +1,9 @@
 import type { AppEntry } from '@stream-deck/shared'
+import type { VolumeApi } from '../audio/volume-api'
 import { iconMac } from './mac/icon'
 import { launchMac, type LaunchResult } from './mac/launch'
 import { listMacApps } from './mac/list-apps'
+import { createMacVolume } from './mac/volume'
 
 export type PlatformApps = {
   listApps: () => Promise<AppEntry[]>
@@ -32,3 +34,12 @@ export const platformApps = (platform: NodeJS.Platform): PlatformApps => {
   if (platform === 'win32') return windowsApps
   throw new Error(`Unsupported platform: ${platform}`)
 }
+
+export type PlatformControls = {
+  volume: VolumeApi | null
+}
+
+// Windows volume/media control is deferred: handlers answer `error` meanwhile
+export const platformControls = (platform: NodeJS.Platform): PlatformControls => ({
+  volume: platform === 'darwin' ? createMacVolume() : null,
+})

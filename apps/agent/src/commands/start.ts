@@ -1,5 +1,6 @@
 import { hostname } from 'node:os'
-import type { Os } from '@stream-deck/shared'
+import type { AgentMessage, Os } from '@stream-deck/shared'
+import { createAudioMonitor } from '../audio/audio-monitor'
 import { createCatalog } from '../apps/catalog'
 import { createLauncher } from '../apps/launcher'
 import type { StartCommand } from '../cli'
@@ -7,8 +8,13 @@ import { createClientGate } from '../client-gate'
 import { loadOrCreateIdentity } from '../identity'
 import { startSampling, type MetricsSource } from '../metrics'
 import { pairingPayload, renderPairingQr, resolveHost } from '../pairing'
-import { platformApps, type PlatformApps } from '../platform'
-import { registerAppHandlers } from '../server/handlers'
+import {
+  platformApps,
+  platformControls,
+  type PlatformApps,
+  type PlatformControls,
+} from '../platform'
+import { registerAppHandlers, registerControlHandlers } from '../server/handlers'
 import { createServer, PortInUseError, type AgentMeta, type Server } from '../server/ws-server'
 import { AGENT_VERSION } from '../version'
 
@@ -22,6 +28,7 @@ export type StartDeps = {
   logError?: (message: string) => void
   waitForShutdown?: () => Promise<void>
   apps?: PlatformApps
+  controls?: PlatformControls
 }
 
 const OS_BY_PLATFORM: Partial<Record<NodeJS.Platform, Os>> = { darwin: 'macos', win32: 'windows' }
@@ -44,6 +51,39 @@ const waitForSignal = (): Promise<void> =>
     process.on('SIGTERM', onSignal)
   })
 
+// Services that push state to clients. Each runs only while a client is connected, and a
+// client that joins later gets the latest state replayed (it missed the original broadcast).
+const createLiveServices = (
+  broadcast: (message: AgentMessage) => void,
+  controls: PlatformControls,
+  metricsSource?: MetricsSource,
+) => {
+  const audio =
+    controls.volume &&
+    createAudioMonitor(controls.volume, (state) => broadcast({ type: 'audio.state', state }))
+  const gates = [
+    createClientGate(() =>
+      startSampling((data) => broadcast({ type: 'metrics', data }), metricsSource),
+    ),
+    ...(audio ? [createClientGate(audio.start)] : []),
+  ]
+  let clientCount = 0
+
+  const replay = () => {
+    const state = audio?.snapshot()
+    if (state) broadcast({ type: 'audio.state', state })
+  }
+
+  const onClientCountChange = (count: number) => {
+    const joined = count > clientCount
+    clientCount = count
+    gates.forEach((gate) => gate.update(count))
+    if (joined) replay()
+  }
+
+  return { audio, onClientCountChange, stop: () => gates.forEach((gate) => gate.stop()) }
+}
+
 const registerPlatformApps = (server: Server, apps: PlatformApps) => {
   const catalog = createCatalog(apps.listApps)
   registerAppHandlers(server.router, {
@@ -64,21 +104,24 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
     const agent = agentMeta(platform)
     const identity = await loadOrCreateIdentity(deps.configDir ? { dir: deps.configDir } : {})
     const host = resolveHost(command.host)
-    const metrics = createClientGate(() =>
-      startSampling((data) => server.broadcast({ type: 'metrics', data }), deps.metricsSource),
+    const services = createLiveServices(
+      (message) => server.broadcast(message),
+      deps.controls ?? platformControls(platform),
+      deps.metricsSource,
     )
     // Bind all interfaces; `host` is only the address advertised in the QR
     const server = await createServer({
       port: command.port ?? identity.port,
       identity,
       agent,
-      onClientCountChange: metrics.update,
+      onClientCountChange: services.onClientCountChange,
     })
     registerPlatformApps(server, deps.apps ?? platformApps(platform))
+    registerControlHandlers(server.router, { audio: services.audio })
     const qr = await renderPairingQr(pairingPayload(identity, host, server.port))
     log(`${qr}\nAgent listening on ${host}:${server.port}`)
     await waitForShutdown()
-    metrics.stop()
+    services.stop()
     await server.close()
     return 0
   } catch (error) {
