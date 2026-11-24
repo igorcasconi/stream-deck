@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native'
 import type { AlertButton } from 'react-native'
 import { Alert } from 'react-native'
 import type { DeckSlot } from '@/features/profiles/store'
-import { SLOT_COUNT } from '@/features/profiles/store'
+import { GRID, SLOT_COUNT } from '@/features/profiles/store'
 import { DeckGrid } from '../deck-grid'
 
 jest.mock('expo-haptics', () => ({
@@ -20,7 +20,7 @@ const slotsWith = (entries: Record<number, DeckSlot>): DeckSlot[] =>
 
 const setup = async (slots: DeckSlot[] = slotsWith({})) => {
   const handlers = { onAdd: jest.fn(), onEdit: jest.fn(), onRemove: jest.fn() }
-  await render(<DeckGrid profileId="p1" slots={slots} online {...handlers} />)
+  await render(<DeckGrid profileId="p1" grid={GRID} slots={slots} online {...handlers} />)
   return handlers
 }
 

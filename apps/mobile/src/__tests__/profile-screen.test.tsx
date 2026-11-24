@@ -75,4 +75,19 @@ describe('ProfileScreen', () => {
 
     expect(screen.getByText('Perfil não encontrado')).toBeTruthy()
   })
+
+  it('grid editor changes rows/cols through setGrid and respects limits', async () => {
+    useProfilesStore.setState({
+      profiles: { a: { ...profile, grid: { rows: 5, cols: 5 }, pages: [Array(25).fill(null)] } },
+    })
+    await render(<ProfileScreen />)
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Menos linhas' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Mais colunas' }))
+
+    expect(useProfilesStore.getState().profiles.a.grid).toEqual({ rows: 4, cols: 6 })
+    expect(screen.getByLabelText('Linhas: 4')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Mais linhas' }))
+    expect(screen.getByRole('button', { name: 'Mais linhas' })).toBeDisabled()
+  })
 })

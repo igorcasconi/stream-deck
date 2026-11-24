@@ -78,7 +78,8 @@ describe('DeckScreen', () => {
     await fireEvent.press(addSlots()[0])
     await fireEvent.press(await screen.findByText('Safari'))
     expect(firstSlot()).toMatchObject({ appId: SAFARI.id, appName: 'Safari' })
-    expect(addSlots()).toHaveLength(SLOT_COUNT - 1)
+    // 14 free slots left on page 1 + a blank page 2 for new buttons
+    expect(addSlots()).toHaveLength(SLOT_COUNT - 1 + SLOT_COUNT)
   })
 
   it('edits a button label through the label editor', async () => {

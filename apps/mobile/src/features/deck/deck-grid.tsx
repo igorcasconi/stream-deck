@@ -1,10 +1,11 @@
 import { Pressable, Text, View } from 'react-native'
+import type { Grid } from '@/features/profiles/grid-layout'
 import type { DeckButton as DeckButtonData, DeckSlot, ProfileId } from '@/features/profiles/store'
-import { GRID } from '@/features/profiles/store'
 import { DeckButton } from './deck-button'
 
 interface DeckGridProps {
   profileId: ProfileId
+  grid: Grid
   slots: readonly DeckSlot[]
   online: boolean
   onAdd: (slot: number) => void
@@ -12,9 +13,11 @@ interface DeckGridProps {
   onRemove: (button: DeckButtonData) => void
 }
 
-const ROWS = Array.from({ length: GRID.rows }, (_, row) =>
-  Array.from({ length: GRID.cols }, (_, col) => row * GRID.cols + col),
-)
+/** Slot indexes per row, row-major. */
+const gridRows = ({ rows, cols }: Grid) =>
+  Array.from({ length: rows }, (_, row) =>
+    Array.from({ length: cols }, (_, col) => row * cols + col),
+  )
 
 function EmptySlot({ onPress }: { onPress: () => void }) {
   return (
@@ -29,7 +32,15 @@ function EmptySlot({ onPress }: { onPress: () => void }) {
   )
 }
 
-export function DeckGrid({ profileId, slots, online, onAdd, onEdit, onRemove }: DeckGridProps) {
+export function DeckGrid({
+  profileId,
+  grid,
+  slots,
+  online,
+  onAdd,
+  onEdit,
+  onRemove,
+}: DeckGridProps) {
   const renderSlot = (index: number) => {
     const button = slots[index]
     if (!button) return <EmptySlot key={index} onPress={() => onAdd(index)} />
@@ -47,7 +58,7 @@ export function DeckGrid({ profileId, slots, online, onAdd, onEdit, onRemove }: 
 
   return (
     <View className="flex-1 gap-3 p-4">
-      {ROWS.map((row) => (
+      {gridRows(grid).map((row) => (
         <View key={row[0]} className="flex-1 flex-row gap-3">
           {row.map(renderSlot)}
         </View>

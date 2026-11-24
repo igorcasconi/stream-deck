@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Alert, Text, TextInput, View } from 'react-native'
 import { ActionButton } from '@/features/connection/components/action-button'
+import { GridEditor } from '@/features/profiles/grid-editor'
 import { useProfilesStore } from '@/features/profiles/store'
 
 const goBack = () => {
@@ -14,6 +15,7 @@ export default function ProfileScreen() {
   const profile = useProfilesStore((s) => s.profiles[id])
   const rename = useProfilesStore((s) => s.rename)
   const remove = useProfilesStore((s) => s.remove)
+  const setGrid = useProfilesStore((s) => s.setGrid)
   const [name, setName] = useState(profile?.name ?? '')
 
   if (!profile) {
@@ -50,6 +52,7 @@ export default function ProfileScreen() {
         placeholderTextColor="#737373"
         placeholder="Nome do perfil"
       />
+      <GridEditor grid={profile.grid} onChange={(grid) => setGrid(id, grid)} />
       <View className="flex-row gap-3">
         <ActionButton label="Salvar" onPress={() => rename(id, name)} />
         <ActionButton label="Excluir perfil" onPress={confirmRemove} />

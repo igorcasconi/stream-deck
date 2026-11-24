@@ -4,9 +4,10 @@ import { View } from 'react-native'
 import { ConnectionBanner } from '@/features/connection/components/connection-banner'
 import { useConnection } from '@/features/connection/use-connection'
 import { AppPicker } from '@/features/deck/app-picker'
-import { DeckGrid } from '@/features/deck/deck-grid'
+import { DeckPager } from '@/features/deck/deck-pager'
 import { LabelEditor } from '@/features/deck/label-editor'
 import { EmptyState } from '@/features/profiles/empty-state'
+import type { SlotPosition } from '@/features/profiles/grid-layout'
 import { ProfileSwitcher } from '@/features/profiles/profile-switcher'
 import type { DeckButton, Profile } from '@/features/profiles/store'
 import { selectActiveProfile, useProfilesStore } from '@/features/profiles/store'
@@ -18,12 +19,13 @@ function Deck({ profile }: { profile: Profile }) {
   const addButton = useProfilesStore((s) => s.addButton)
   const updateButton = useProfilesStore((s) => s.updateButton)
   const removeButton = useProfilesStore((s) => s.removeButton)
-  const [pickerSlot, setPickerSlot] = useState<number | null>(null)
+  const [pickerAt, setPickerAt] = useState<SlotPosition | null>(null)
   const [editing, setEditing] = useState<DeckButton | null>(null)
 
   const addApp = (app: AppEntry) => {
-    if (pickerSlot !== null) addButton(profile.id, pickerSlot, { appId: app.id, appName: app.name })
-    setPickerSlot(null)
+    if (pickerAt)
+      addButton(profile.id, pickerAt.slot, { appId: app.id, appName: app.name }, pickerAt.page)
+    setPickerAt(null)
   }
 
   const saveLabel = (label: string | undefined) => {
@@ -36,19 +38,20 @@ function Deck({ profile }: { profile: Profile }) {
       <DeckStatusBar profileId={profile.id} />
       <ProfileSwitcher />
       <ConnectionBanner status={status} />
-      <DeckGrid
+      <DeckPager
         profileId={profile.id}
-        slots={profile.pages[0]}
+        grid={profile.grid}
+        pages={profile.pages}
         online={status === 'online'}
-        onAdd={setPickerSlot}
+        onAdd={setPickerAt}
         onEdit={setEditing}
         onRemove={(button) => removeButton(profile.id, button.id)}
       />
       <AppPicker
-        visible={pickerSlot !== null}
+        visible={pickerAt !== null}
         profileId={profile.id}
         onSelect={addApp}
-        onClose={() => setPickerSlot(null)}
+        onClose={() => setPickerAt(null)}
       />
       {editing && (
         <LabelEditor button={editing} onSave={saveLabel} onClose={() => setEditing(null)} />
