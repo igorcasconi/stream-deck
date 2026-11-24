@@ -1,18 +1,11 @@
 import { hostname } from 'node:os'
-import QRCode from 'qrcode'
-import {
-  encodePairing,
-  pairingSchema,
-  PROTOCOL_VERSION,
-  type Metrics,
-  type Os,
-} from '@stream-deck/shared'
+import type { Metrics, Os } from '@stream-deck/shared'
 import { createCatalog } from '../apps/catalog'
 import { createLauncher } from '../apps/launcher'
 import type { StartCommand } from '../cli'
-import { loadOrCreateIdentity, type Identity } from '../identity'
+import { loadOrCreateIdentity } from '../identity'
 import { startSampling, type MetricsSource } from '../metrics'
-import { pickLanAddress } from '../network'
+import { pairingPayload, renderPairingQr, resolveHost } from '../pairing'
 import { platformApps, type PlatformApps } from '../platform'
 import { registerAppHandlers } from '../server/handlers'
 import { createServer, PortInUseError, type AgentMeta, type Server } from '../server/ws-server'
@@ -37,14 +30,6 @@ const agentMeta = (platform: NodeJS.Platform): AgentMeta => {
   if (!os)
     throw new Error(`Unsupported platform: ${platform}. Only macOS and Windows are supported.`)
   return { hostname: hostname(), os, agentVersion: AGENT_VERSION }
-}
-
-const resolveHost = (override?: string): string => {
-  const host = pickLanAddress(override)
-  if (!pairingSchema.shape.h.safeParse(host).success) {
-    throw new Error(`Invalid --host: ${host}. Use an IPv4 address.`)
-  }
-  return host
 }
 
 const waitForSignal = (): Promise<void> =>
@@ -77,18 +62,6 @@ const registerPlatformApps = (server: Server, apps: PlatformApps) => {
   registerAppHandlers(server.router, { catalog, launcher: createLauncher(catalog, apps.launch) })
 }
 
-const renderPairing = async (identity: Identity, host: string, port: number): Promise<string> => {
-  const payload = encodePairing({
-    v: PROTOCOL_VERSION,
-    id: identity.agentId,
-    h: host,
-    p: port,
-    t: identity.token,
-  })
-  const qr = await QRCode.toString(payload, { type: 'terminal', small: true })
-  return `Scan this QR code with the Stream Deck app:\n\n${qr}\nAgent listening on ${host}:${port}`
-}
-
 export const runStart = async (command: StartCommand, deps: StartDeps = {}): Promise<number> => {
   const {
     platform = process.platform,
@@ -112,7 +85,8 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
       onClientCountChange: metrics.update,
     })
     registerPlatformApps(server, deps.apps ?? platformApps(platform))
-    log(await renderPairing(identity, host, server.port))
+    const qr = await renderPairingQr(pairingPayload(identity, host, server.port))
+    log(`${qr}\nAgent listening on ${host}:${server.port}`)
     await waitForShutdown()
     metrics.stop()
     await server.close()
