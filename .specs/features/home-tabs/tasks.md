@@ -363,7 +363,7 @@ H21, H18 → H22 📱
 
 ### H17: MediaWatcher
 
-**What**: `resolveMediaControl()` (homebrew/usr-local/PATH), `createMediaWatcher` (spawn `stream`, readline, retry backoff 1→30 s, SIGTERM no stop, `snapshot()` com artwork, `command()` via execFile, resize `sips -Z 256` se artwork > 150 K chars, app name via callback).
+**What**: `resolveMediaControl()` (homebrew/usr-local/PATH), `createMediaWatcher` (spawn `stream`, readline, retry backoff 1→30 s, SIGTERM no stop, `snapshot()` com artwork, `command()` via execFile, resize `sips -Z 256` se artwork > 100 K chars, app name via callback).
 **Where**: `apps/agent/src/media/media-watcher.ts` (+ teste)
 **Depends on**: H16
 **Requirement**: MEDIA-01, MEDIA-04

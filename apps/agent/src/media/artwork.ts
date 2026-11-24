@@ -5,8 +5,8 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import type { Artwork } from '@stream-deck/shared'
 
-/** Base64 length above which artwork is downscaled before it goes over Wi-Fi (~110 KB image). */
-export const MAX_ARTWORK_CHARS = 150_000
+/** Base64 length above which artwork is downscaled, keeping `media.state` ≤ ~100 KB (~75 KB image). */
+export const MAX_ARTWORK_CHARS = 100_000
 const MAX_ARTWORK_PX = 256
 
 type ExecFile = (file: string, args: readonly string[]) => Promise<unknown>

@@ -135,7 +135,7 @@ Deps novas (mobile): `npx expo install expo-blur react-native-svg` → **novo de
   - `.snapshot(): MediaStateMessage` — estado atual **com** artwork (para cliente novo).
   - `.command(cmd): Promise<void>` — `execFile(bin, ['toggle-play-pause'|'next-track'|'previous-track'])`.
 - **Binário**: `resolveMediaControl()` procura `/opt/homebrew/bin/media-control`, `/usr/local/bin/media-control` e `PATH` (LaunchAgent tem PATH mínimo). Ausente → watcher inerte (`media: null`), log uma vez, `media.command` responde `error`.
-- **Artwork**: se `artworkData.length > 150_000` chars → redimensiona com `sips -Z 256` antes de enviar; senão envia como veio (spike: ~17 K).
+- **Artwork**: se `artworkData.length > 100_000` chars → redimensiona com `sips -Z 256` antes de enviar; senão envia como veio (spike: ~17 K).
 
 ### Agent — wiring `commands/start.ts` + `server/handlers.ts`
 
