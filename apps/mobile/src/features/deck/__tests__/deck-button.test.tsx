@@ -3,7 +3,7 @@ import { notificationAsync, NotificationFeedbackType } from 'expo-haptics'
 import { Alert } from 'react-native'
 import type { AlertButton } from 'react-native'
 import { RequestError } from '@/features/connection/connection-manager'
-import { DeckButton } from '../deck-button'
+import { DeckButton, iconSizeFor } from '../deck-button'
 import type { OpenAppRequest } from '../use-launch-app'
 
 jest.mock('expo-haptics', () => ({
@@ -154,5 +154,24 @@ describe('DeckButton', () => {
     expect(onEdit).toHaveBeenCalledTimes(1)
     expect(onRemove).toHaveBeenCalledTimes(1)
     alert.mockRestore()
+  })
+})
+
+describe('iconSizeFor', () => {
+  it('shrinks the icon so the label fits in short slots, within 20–48 px', () => {
+    expect(iconSizeFor(0)).toBe(48)
+    expect(iconSizeFor(120)).toBe(48)
+    expect(iconSizeFor(80)).toBe(40)
+    expect(iconSizeFor(30)).toBe(20)
+  })
+})
+
+describe('DeckButton icon size', () => {
+  it('fits the icon to the measured slot height', async () => {
+    await setup()
+    await fireEvent(button(), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 140, height: 76 } },
+    })
+    expect(screen.getByTestId('app-icon-generic')).toHaveStyle({ width: 36, height: 36 })
   })
 })
