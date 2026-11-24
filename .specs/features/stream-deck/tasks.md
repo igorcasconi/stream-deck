@@ -592,8 +592,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Checklist P1 executado e resultado registrado
-- [ ] Gate build passa
+- [x] Checklist P1 executado e resultado registrado
+- [x] Gate build passa
 
 **Tests**: none (docs + manual) · **Gate**: build
 
