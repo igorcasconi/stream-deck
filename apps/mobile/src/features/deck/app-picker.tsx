@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Modal, Pressable, Text, TextInput, View } 
 import { ActionButton } from '@/features/connection/components/action-button'
 import { connectionManager } from '@/features/connection/connection-manager'
 import type { ProfileId } from '@/features/profiles/store'
+import { AppIcon } from './app-icon'
 import { filterApps } from './app-picker-filter'
 
 export type AppsListRequest = (
@@ -84,6 +85,7 @@ export function AppPicker({
           </Pressable>
         </View>
         <PickerBody
+          profileId={profileId}
           state={state}
           query={query}
           onQueryChange={setQuery}
@@ -96,6 +98,7 @@ export function AppPicker({
 }
 
 interface PickerBodyProps {
+  profileId: ProfileId
   state: LoadState
   query: string
   onQueryChange: (query: string) => void
@@ -103,7 +106,14 @@ interface PickerBodyProps {
   onRetry: () => void
 }
 
-function PickerBody({ state, query, onQueryChange, onSelect, onRetry }: PickerBodyProps) {
+function PickerBody({
+  profileId,
+  state,
+  query,
+  onQueryChange,
+  onSelect,
+  onRetry,
+}: PickerBodyProps) {
   if (state.status === 'loading') {
     return (
       <View className="flex-1 items-center justify-center">
@@ -123,7 +133,13 @@ function PickerBody({ state, query, onQueryChange, onSelect, onRetry }: PickerBo
   }
   if (state.apps.length === 0) return <EmptyMessage />
   return (
-    <AppList apps={state.apps} query={query} onQueryChange={onQueryChange} onSelect={onSelect} />
+    <AppList
+      profileId={profileId}
+      apps={state.apps}
+      query={query}
+      onQueryChange={onQueryChange}
+      onSelect={onSelect}
+    />
   )
 }
 
@@ -136,13 +152,14 @@ function EmptyMessage() {
 }
 
 interface AppListProps {
+  profileId: ProfileId
   apps: readonly AppEntry[]
   query: string
   onQueryChange: (query: string) => void
   onSelect: (app: AppEntry) => void
 }
 
-function AppList({ apps, query, onQueryChange, onSelect }: AppListProps) {
+function AppList({ profileId, apps, query, onQueryChange, onSelect }: AppListProps) {
   const filtered = useMemo(() => filterApps(apps, query), [apps, query])
   const renderItem = useCallback(
     ({ item }: { item: AppEntry }) => (
@@ -150,14 +167,15 @@ function AppList({ apps, query, onQueryChange, onSelect }: AppListProps) {
         accessibilityRole="button"
         onPress={() => onSelect(item)}
         style={{ height: ROW_HEIGHT }}
-        className="justify-center border-b border-neutral-800 px-4 active:bg-neutral-800"
+        className="flex-row items-center gap-3 border-b border-neutral-800 px-4 active:bg-neutral-800"
       >
-        <Text numberOfLines={1} className="text-white">
+        <AppIcon profileId={profileId} appId={item.id} name={item.name} size={32} />
+        <Text numberOfLines={1} className="flex-1 text-white">
           {item.name}
         </Text>
       </Pressable>
     ),
-    [onSelect],
+    [profileId, onSelect],
   )
 
   return (

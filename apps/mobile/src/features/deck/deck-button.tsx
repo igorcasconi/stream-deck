@@ -1,6 +1,7 @@
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
 import type { DeckButton as DeckButtonData, ProfileId } from '@/features/profiles/store'
 import type { LaunchStatus, OpenAppRequest } from './use-launch-app'
+import { AppIcon } from './app-icon'
 import { useLaunchApp } from './use-launch-app'
 
 interface DeckButtonProps {
@@ -25,7 +26,14 @@ const STATUS_TEXT: Partial<Record<LaunchStatus, string>> = {
   error: 'Falha ao abrir',
 }
 
-export function DeckButton({ profileId, button, online, onEdit, onRemove, request }: DeckButtonProps) {
+export function DeckButton({
+  profileId,
+  button,
+  online,
+  onEdit,
+  onRemove,
+  request,
+}: DeckButtonProps) {
   const { status, launch } = useLaunchApp(profileId, button.appId, request)
   const title = button.label ?? button.appName
   const statusText = STATUS_TEXT[status]
@@ -47,13 +55,13 @@ export function DeckButton({ profileId, button, online, onEdit, onRemove, reques
       onLongPress={openMenu}
       className={`flex-1 items-center justify-center gap-2 rounded-xl border-2 bg-neutral-900 p-2 active:bg-neutral-800 ${BORDER[status]} ${online ? '' : 'opacity-40'}`}
     >
-      <View className="h-12 w-12 items-center justify-center rounded-lg bg-neutral-700">
-        {status === 'pending' ? (
+      {status === 'pending' ? (
+        <View className="h-12 w-12 items-center justify-center">
           <ActivityIndicator color="white" />
-        ) : (
-          <Text className="text-xl font-bold text-white">{title.charAt(0).toUpperCase()}</Text>
-        )}
-      </View>
+        </View>
+      ) : (
+        <AppIcon profileId={profileId} appId={button.appId} name={title} size={48} />
+      )}
       <Text numberOfLines={1} className="text-center text-xs text-neutral-200">
         {title}
       </Text>
