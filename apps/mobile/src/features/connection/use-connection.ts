@@ -13,5 +13,8 @@ export const useConnection = (profileId: ProfileId | null) => {
   return { status, metrics }
 }
 
+export const useMetricsHistory = (profileId: ProfileId | null) =>
+  useConnectionStore((state) => selectConnection(profileId)(state).history)
+
 /** Mount once at the app root: keeps the active profile connected for the app's lifetime. */
 export const useConnectionSync = () => useEffect(() => startConnectionSync(), [])

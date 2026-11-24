@@ -1,5 +1,6 @@
 import type { AgentInfo, Metrics } from '@stream-deck/shared'
 import { create } from 'zustand'
+import { appendSample } from '@/features/metrics/history'
 import type { ProfileId } from '@/features/profiles/store'
 
 export type ConnectionStatus =
@@ -8,6 +9,8 @@ export type ConnectionStatus =
 export interface ProfileConnection {
   status: ConnectionStatus
   metrics: Metrics | null
+  /** Recent samples for the home charts; survives `reset` so an offline chart stays visible. */
+  history: Metrics[]
   info: AgentInfo | null
 }
 
@@ -19,13 +22,18 @@ export interface ConnectionActions {
   setStatus: (id: ProfileId, status: ConnectionStatus) => void
   setInfo: (id: ProfileId, info: AgentInfo) => void
   setMetrics: (id: ProfileId, metrics: Metrics) => void
-  /** Back to idle and forget metrics (info is kept: it identifies the agent). */
+  /** Back to idle and forget the latest metrics (info and history are kept). */
   reset: (id: ProfileId) => void
 }
 
 export type ConnectionStore = ConnectionState & ConnectionActions
 
-export const IDLE_CONNECTION: ProfileConnection = { status: 'idle', metrics: null, info: null }
+export const IDLE_CONNECTION: ProfileConnection = {
+  status: 'idle',
+  metrics: null,
+  history: [],
+  info: null,
+}
 
 const patch = (
   state: ConnectionState,
@@ -52,7 +60,13 @@ export const createConnectionStore = () =>
         return patch(state, id, { status })
       }),
     setInfo: (id, info) => set((state) => patch(state, id, { info })),
-    setMetrics: (id, metrics) => set((state) => patch(state, id, { metrics })),
+    setMetrics: (id, metrics) =>
+      set((state) =>
+        patch(state, id, {
+          metrics,
+          history: appendSample(selectConnection(id)(state).history, metrics),
+        }),
+      ),
     reset: (id) => set((state) => patch(state, id, { status: 'idle', metrics: null })),
   }))
 
