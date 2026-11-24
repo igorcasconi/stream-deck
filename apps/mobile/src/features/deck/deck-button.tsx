@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
 import type { DeckButton as DeckButtonData, ProfileId } from '@/features/profiles/store'
 import type { LaunchStatus, OpenAppRequest } from './use-launch-app'
@@ -21,13 +20,8 @@ const BORDER: Record<LaunchStatus, string> = {
   error: 'border-red-500',
 }
 
-const ICON = { max: 48, min: 20 } as const
-// Vertical space besides the icon: label line (16) + gap (4) + padding (2×8) + border (2×2)
-const CHROME_HEIGHT = 40
-
-/** Icon size that keeps icon + label inside a slot of `height` (short slots in 2-row grids). */
-export const iconSizeFor = (height: number) =>
-  height > 0 ? Math.min(Math.max(height - CHROME_HEIGHT, ICON.min), ICON.max) : ICON.max
+// Label anchored to the bottom stays inside the slot; in a short slot the icon spills over the top
+const ICON_SIZE = 32
 
 const STATUS_TEXT: Partial<Record<LaunchStatus, string>> = {
   pending: 'Abrindo…',
@@ -46,7 +40,6 @@ export function DeckButton({
   const { status, launch } = useLaunchApp(profileId, button.appId, request)
   const title = button.label ?? button.appName
   const statusText = STATUS_TEXT[status]
-  const [iconSize, setIconSize] = useState<number>(ICON.max)
 
   const openMenu = () =>
     Alert.alert(title, undefined, [
@@ -63,15 +56,17 @@ export function DeckButton({
       accessibilityValue={statusText ? { text: statusText } : undefined}
       onPress={online ? launch : undefined}
       onLongPress={openMenu}
-      onLayout={(e) => setIconSize(iconSizeFor(e.nativeEvent.layout.height))}
-      className={`flex-1 items-center justify-center gap-1 rounded-xl border-2 bg-neutral-900 p-2 active:bg-neutral-800 ${BORDER[status]} ${online ? '' : 'opacity-40'}`}
+      className={`flex-1 items-center justify-end gap-1 rounded-xl border-2 bg-neutral-900 p-2 active:bg-neutral-800 ${BORDER[status]} ${online ? '' : 'opacity-40'}`}
     >
       {status === 'pending' ? (
-        <View style={{ width: iconSize, height: iconSize }} className="items-center justify-center">
+        <View
+          style={{ width: ICON_SIZE, height: ICON_SIZE }}
+          className="items-center justify-center"
+        >
           <ActivityIndicator color="white" />
         </View>
       ) : (
-        <AppIcon profileId={profileId} appId={button.appId} name={title} size={iconSize} />
+        <AppIcon profileId={profileId} appId={button.appId} name={title} size={ICON_SIZE} />
       )}
       <Text numberOfLines={1} className="text-center text-xs text-neutral-200">
         {title}
