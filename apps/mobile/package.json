@@ -6,6 +6,7 @@
     "@expo/ui": "~58.0.29",
     "@react-native-community/netinfo": "12.0.1",
     "@stream-deck/shared": "0.1.0",
+    "@tanstack/react-query": "^5.108.4",
     "expo": "~58.0.26",
     "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
