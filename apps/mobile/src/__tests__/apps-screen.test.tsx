@@ -1,17 +1,15 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
-import { router } from 'expo-router'
 import type { AlertButton } from 'react-native'
 import { Alert } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { createGestureController } from 'react-native-gesture-handler/jest-utils'
-import DeckScreen from '@/app/index'
+import AppsScreen from '@/app/(tabs)/apps'
 import { connectionManager } from '@/features/connection/connection-manager'
 import { useConnectionStore } from '@/features/connection/store'
 import type { Profile } from '@/features/profiles/store'
 import { GRID, SLOT_COUNT, useProfilesStore } from '@/features/profiles/store'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))
-jest.mock('@/features/status-bar/weather-widget', () => ({ WeatherWidget: () => null }))
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(() => Promise.resolve()),
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
@@ -45,30 +43,12 @@ beforeEach(() => {
   useConnectionStore.getState().setStatus('a', 'online')
 })
 
-describe('DeckScreen', () => {
-  it('shows the empty state when there are no profiles', async () => {
-    useProfilesStore.setState({ profiles: {}, activeId: null })
-    await render(<DeckScreen />)
-    await fireEvent.press(screen.getByRole('button', { name: 'Parear PC' }))
-    expect(router.push).toHaveBeenCalledWith('/pair')
-  })
-
-  it('renders the active profile deck without a banner while online', async () => {
-    await render(<DeckScreen />)
-    expect(screen.getByText('MacBook')).toBeTruthy()
+describe('AppsScreen', () => {
+  it('renders the active profile deck', async () => {
+    await render(<AppsScreen />)
     expect(addSlots()).toHaveLength(SLOT_COUNT)
-    expect(screen.queryByRole('button', { name: 'Re-escanear QR' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Organizar' })).toBeTruthy()
   })
-
-  it.each(['offline', 'unauthorized', 'reconnecting'] as const)(
-    '%s → banner re-scan opens pair',
-    async (status) => {
-      useConnectionStore.getState().setStatus('a', status)
-      await render(<DeckScreen />)
-      await fireEvent.press(screen.getByRole('button', { name: 'Re-escanear QR' }))
-      expect(router.push).toHaveBeenCalledWith('/pair')
-    },
-  )
 
   it('empty slot → app picker → button saved in that slot', async () => {
     jest.mocked(connectionManager.request).mockResolvedValue({
@@ -76,17 +56,17 @@ describe('DeckScreen', () => {
       reqId: 'r1',
       apps: [SAFARI],
     })
-    await render(<DeckScreen />)
+    await render(<AppsScreen />)
     await fireEvent.press(addSlots()[0])
     await fireEvent.press(await screen.findByText('Safari'))
     expect(firstSlot()).toMatchObject({ appId: SAFARI.id, appName: 'Safari' })
-    // 14 free slots left on page 1 + a blank page 2 for new buttons
+    // 7 free slots left on page 1 + a blank page 2 for new buttons
     expect(addSlots()).toHaveLength(SLOT_COUNT - 1 + SLOT_COUNT)
   })
 
   it('edits a button label through the label editor', async () => {
     useProfilesStore.getState().addButton('a', 0, { appId: SAFARI.id, appName: 'Safari' })
-    await render(<DeckScreen />)
+    await render(<AppsScreen />)
     await openLabelEditor('Safari')
     await fireEvent.changeText(screen.getByLabelText('Rótulo'), '  Web  ')
     await fireEvent.press(screen.getByRole('button', { name: 'Salvar' }))
@@ -96,9 +76,9 @@ describe('DeckScreen', () => {
 
   it('organizing: dragging a button to another slot moves it in the store', async () => {
     useProfilesStore.getState().addButton('a', 0, { appId: SAFARI.id, appName: 'Safari' })
-    await render(<DeckScreen />, { wrapper: GestureHandlerRootView })
+    await render(<AppsScreen />, { wrapper: GestureHandlerRootView })
     await fireEvent.press(screen.getByRole('button', { name: 'Organizar' }))
-    // 3×5 grid in a 652×400 area: slot 1 spans x 142–256, y 16–131
+    // 2×4 grid in a 652×400 area: the drop point (200, 70) lands on slot 1
     await fireEvent(screen.getByTestId('deck-area'), 'layout', {
       nativeEvent: { layout: { x: 0, y: 0, width: 652, height: 400 } },
     })

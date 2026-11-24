@@ -1,19 +1,16 @@
 import type { AppEntry } from '@stream-deck/shared'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { ConnectionBanner } from '@/features/connection/components/connection-banner'
 import { useConnectionStatus } from '@/features/connection/use-connection'
 import { AppPicker } from '@/features/deck/app-picker'
 import { DeckPager } from '@/features/deck/deck-pager'
 import { LabelEditor } from '@/features/deck/label-editor'
-import { EmptyState } from '@/features/profiles/empty-state'
 import type { SlotPosition } from '@/features/profiles/grid-layout'
-import { ProfileSwitcher } from '@/features/profiles/profile-switcher'
 import type { DeckButton, Profile } from '@/features/profiles/store'
 import { selectActiveProfile, useProfilesStore } from '@/features/profiles/store'
-import { StatusBar as DeckStatusBar } from '@/features/status-bar/status-bar'
 
 // Connecting/disconnecting the active profile is handled app-wide by `useConnectionSync` (root layout).
+// Header (status bar, profile switcher, banner) and the empty state live in the tabs layout.
 function Deck({ profile }: { profile: Profile }) {
   const status = useConnectionStatus(profile.id)
   const addButton = useProfilesStore((s) => s.addButton)
@@ -37,9 +34,6 @@ function Deck({ profile }: { profile: Profile }) {
 
   return (
     <View className="flex-1 bg-neutral-950">
-      <DeckStatusBar profileId={profile.id} />
-      <ProfileSwitcher />
-      <ConnectionBanner status={status} />
       <Pressable
         accessibilityRole="button"
         onPress={() => setOrganizing((on) => !on)}
@@ -73,8 +67,8 @@ function Deck({ profile }: { profile: Profile }) {
   )
 }
 
-export default function DeckScreen() {
+export default function AppsScreen() {
   const profile = useProfilesStore(selectActiveProfile)
-  if (!profile) return <EmptyState />
+  if (!profile) return null
   return <Deck profile={profile} />
 }
