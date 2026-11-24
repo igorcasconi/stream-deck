@@ -39,6 +39,8 @@ export type ServerOptions = {
   authTimeoutMs?: number
   heartbeatMs?: number
   onClientCountChange?: (count: number) => void
+  /** Right after a client authenticates, with a sender that reaches only that client. */
+  onClientAuthenticated?: (send: (message: AgentMessage) => void) => void
 }
 
 export type Server = {
@@ -84,6 +86,7 @@ export const createServer = async ({
   authTimeoutMs = AUTH_TIMEOUT_MS,
   heartbeatMs = HEARTBEAT_INTERVAL_MS,
   onClientCountChange,
+  onClientAuthenticated,
 }: ServerOptions): Promise<Server> => {
   const http = createHttpServer()
   const boundPort = await listen(http, port, host)
@@ -106,6 +109,7 @@ export const createServer = async ({
     state.authenticated = true
     send(socket, { type: 'auth.ok', info })
     notifyCount()
+    onClientAuthenticated?.((message) => send(socket, message))
   }
 
   const handleMessage = async (socket: WebSocket, state: ClientState, raw: string) => {

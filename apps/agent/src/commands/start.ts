@@ -54,15 +54,16 @@ const waitForSignal = (): Promise<void> =>
   })
 
 // Services that push state to clients. Each runs only while a client is connected, and a
-// client that joins later gets the latest state replayed (it missed the original broadcast).
+// client that joins later gets the latest state replayed to it alone (it missed the broadcast).
 const createLiveServices = (
   broadcast: (message: AgentMessage) => void,
   { volume, mediaBin }: PlatformControls,
   catalog: Catalog,
   metricsSource?: MetricsSource,
 ) => {
-  const audio =
-    volume && createAudioMonitor(volume, (state) => broadcast({ type: 'audio.state', state }))
+  const audio = volume
+    ? createAudioMonitor(volume, (state) => broadcast({ type: 'audio.state', state }))
+    : null
   const media = mediaBin
     ? createMediaWatcher({
         bin: mediaBin,
@@ -77,22 +78,19 @@ const createLiveServices = (
     ...(audio ? [createClientGate(audio.start)] : []),
     ...(media ? [createClientGate(media.start)] : []),
   ]
-  let clientCount = 0
-
-  const replay = () => {
+  const replay = (send: (message: AgentMessage) => void) => {
     const state = audio?.snapshot()
-    if (state) broadcast({ type: 'audio.state', state })
-    if (media) broadcast(media.snapshot())
+    if (state) send({ type: 'audio.state', state })
+    if (media) send(media.snapshot())
   }
 
-  const onClientCountChange = (count: number) => {
-    const joined = count > clientCount
-    clientCount = count
-    gates.forEach((gate) => gate.update(count))
-    if (joined) replay()
+  return {
+    audio,
+    media,
+    replay,
+    onClientCountChange: (count: number) => gates.forEach((gate) => gate.update(count)),
+    stop: () => gates.forEach((gate) => gate.stop()),
   }
-
-  return { audio, media, onClientCountChange, stop: () => gates.forEach((gate) => gate.stop()) }
 }
 
 const registerPlatformApps = (server: Server, apps: PlatformApps, catalog: Catalog) => {
@@ -131,6 +129,7 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
       identity,
       agent,
       onClientCountChange: services.onClientCountChange,
+      onClientAuthenticated: services.replay,
     })
     registerPlatformApps(server, apps, catalog)
     registerControlHandlers(server.router, { audio: services.audio, media: services.media })

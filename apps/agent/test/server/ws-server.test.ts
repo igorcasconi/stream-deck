@@ -123,6 +123,20 @@ describe('createServer', () => {
     expect(onClientCountChange.mock.calls).toEqual([[1], [2], [3], [2]])
   })
 
+  it('greets only the client that just authenticated', async () => {
+    const greeting = { type: 'error', message: 'welcome' } as const
+    const server = await start({ onClientAuthenticated: (send) => send(greeting) })
+    const first = await openAuthed(server)
+    expect(await first.next()).toEqual(greeting)
+
+    const second = await openAuthed(server)
+    expect(await second.next()).toEqual(greeting)
+    const metrics = { type: 'metrics', data: { cpu: 1, memUsed: 2, memTotal: 4, ts: 5 } } as const
+    server.broadcast(metrics)
+    // The first client got no second greeting: its next message is the broadcast
+    expect(await first.next()).toEqual(metrics)
+  })
+
   it('dispatches to registered handlers and answers error for unhandled or failing ones', async () => {
     const router = createRouter()
     router.register('apps.list', ({ reqId }) => ({ type: 'apps.list.result', reqId, apps: [] }))
