@@ -3,7 +3,7 @@ import { readdir as fsReaddir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import type { AppEntry } from '@stream-deck/shared'
+import { createLimiter, type AppEntry } from '@stream-deck/shared'
 
 export type ListMacAppsDeps = {
   readdir: (dir: string) => Promise<string[]>
@@ -60,6 +60,25 @@ const findBundles = async (readdir: ListMacAppsDeps['readdir'], dir: string): Pr
   return [...names.filter(isApp).map((name) => path.posix.join(dir, name)), ...nested.flat()]
 }
 
+const PLIST_KEYS = ['CFBundleIdentifier', 'CFBundleDisplayName', 'CFBundleName'] as const
+type PlistInfo = Partial<Record<(typeof PLIST_KEYS)[number], unknown>>
+
+const text = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.trim() ? value.trim() : undefined
+
+// One plutil per app. Plists holding <data>/<date> can't be converted to JSON → undefined
+const readPlistJson = async (
+  execFile: ListMacAppsDeps['execFile'],
+  plist: string,
+): Promise<PlistInfo | undefined> => {
+  try {
+    const { stdout } = await execFile('plutil', ['-convert', 'json', '-o', '-', plist])
+    return JSON.parse(stdout) as PlistInfo
+  } catch {
+    return undefined
+  }
+}
+
 // plutil exits non-zero when the key is missing → absent
 const readPlistKey = async (
   execFile: ListMacAppsDeps['execFile'],
@@ -68,38 +87,35 @@ const readPlistKey = async (
 ): Promise<string | undefined> => {
   try {
     const { stdout } = await execFile('plutil', ['-extract', key, 'raw', '-o', '-', plist])
-    return stdout.trim() || undefined
+    return stdout
   } catch {
     return undefined
   }
 }
+
+const readPlistKeys = async (
+  execFile: ListMacAppsDeps['execFile'],
+  plist: string,
+): Promise<PlistInfo> =>
+  Object.fromEntries(
+    await Promise.all(
+      PLIST_KEYS.map(async (key) => [key, await readPlistKey(execFile, plist, key)]),
+    ),
+  )
 
 const readApp = async (
   execFile: ListMacAppsDeps['execFile'],
   bundle: string,
 ): Promise<AppEntry | undefined> => {
   const plist = path.posix.join(bundle, 'Contents', 'Info.plist')
-  const [id, displayName, bundleName] = await Promise.all(
-    ['CFBundleIdentifier', 'CFBundleDisplayName', 'CFBundleName'].map((key) =>
-      readPlistKey(execFile, plist, key),
-    ),
-  )
+  const info = (await readPlistJson(execFile, plist)) ?? (await readPlistKeys(execFile, plist))
+  const id = text(info.CFBundleIdentifier)
   if (!id) return undefined
-  return { id, name: displayName ?? bundleName ?? path.posix.basename(bundle, APP_EXT) }
-}
-
-const mapInBatches = async <T, R>(
-  items: readonly T[],
-  size: number,
-  fn: (item: T) => Promise<R>,
-): Promise<R[]> => {
-  const batches = Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, (index + 1) * size),
-  )
-  return batches.reduce<Promise<R[]>>(
-    async (done, batch) => [...(await done), ...(await Promise.all(batch.map(fn)))],
-    Promise.resolve([]),
-  )
+  const name =
+    text(info.CFBundleDisplayName) ??
+    text(info.CFBundleName) ??
+    path.posix.basename(bundle, APP_EXT)
+  return { id, name }
 }
 
 // First occurrence wins (dir order)
@@ -112,7 +128,8 @@ export const listMacApps = async (deps: ListMacAppsDeps = defaultDeps()): Promis
     await Promise.all(macAppDirs(home).map((dir) => findBundles(readdir, dir)))
   ).flat()
   const unique = [...new Set(bundles)]
-  const apps = await mapInBatches(unique, PLUTIL_CONCURRENCY, (bundle) => readApp(execFile, bundle))
+  const limit = createLimiter(PLUTIL_CONCURRENCY)
+  const apps = await Promise.all(unique.map((bundle) => limit(() => readApp(execFile, bundle))))
   const found = apps.filter((app): app is AppEntry => app !== undefined)
   return dedupById(found).sort((a, b) => a.name.localeCompare(b.name))
 }

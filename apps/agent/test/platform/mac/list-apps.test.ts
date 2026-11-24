@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { listMacApps, type ListMacAppsDeps } from '../../../src/platform/mac/list-apps'
 
-type Plist = Partial<Record<'CFBundleIdentifier' | 'CFBundleDisplayName' | 'CFBundleName', string>>
+type Plist = Partial<
+  Record<'CFBundleIdentifier' | 'CFBundleDisplayName' | 'CFBundleName', string>
+> & {
+  /** Simulates an Info.plist with <data>/<date>, which `plutil -convert json` rejects. */
+  jsonFails?: boolean
+}
 
 const HOME = '/Users/test'
 
@@ -14,10 +19,15 @@ const makeDeps = (tree: Record<string, string[]>, plists: Record<string, Plist>)
     if (!entries) throw enoent(dir)
     return entries
   })
+  const bundleOf = (plist = '') => plist.replace(/\/Contents\/Info\.plist$/, '')
   const execFile = vi.fn<ListMacAppsDeps['execFile']>(async (_file, args) => {
+    if (args[0] === '-convert') {
+      const { jsonFails, ...info } = plists[bundleOf(args[4])] ?? {}
+      if (jsonFails) throw new Error('invalid object in plist for destination format')
+      return { stdout: JSON.stringify(info) }
+    }
     const [, key = '', , , , plist = ''] = args
-    const bundle = plist.replace(/\/Contents\/Info\.plist$/, '')
-    const value = plists[bundle]?.[key as keyof Plist]
+    const value = plists[bundleOf(plist)]?.[key as keyof Plist]
     if (value === undefined) throw new Error(`Could not extract value for ${key}`)
     return { stdout: `${value}\n` }
   })
@@ -118,6 +128,22 @@ describe('listMacApps', () => {
     )
     await listMacApps(deps)
     const plist = '/Applications/Safari.app/Contents/Info.plist'
+    expect(deps.execFile.mock.calls).toEqual([['plutil', ['-convert', 'json', '-o', '-', plist]]])
+  })
+
+  it('falls back to per-key plutil -extract when the plist cannot become JSON', async () => {
+    const deps = makeDeps(
+      { '/System/Applications': ['Stocks.app'] },
+      {
+        '/System/Applications/Stocks.app': {
+          CFBundleIdentifier: 'com.apple.stocks',
+          CFBundleName: 'Stocks',
+          jsonFails: true,
+        },
+      },
+    )
+    await expect(listMacApps(deps)).resolves.toEqual([{ id: 'com.apple.stocks', name: 'Stocks' }])
+    const plist = '/System/Applications/Stocks.app/Contents/Info.plist'
     expect(deps.execFile.mock.calls).toEqual(
       expect.arrayContaining(
         ['CFBundleIdentifier', 'CFBundleDisplayName', 'CFBundleName'].map((key) => [
@@ -126,7 +152,7 @@ describe('listMacApps', () => {
         ]),
       ),
     )
-    expect(deps.execFile).toHaveBeenCalledTimes(3)
+    expect(deps.execFile).toHaveBeenCalledTimes(4)
   })
 
   it('rethrows unexpected readdir errors', async () => {
