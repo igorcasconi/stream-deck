@@ -1,5 +1,6 @@
 import type { AudioMonitor } from '../audio/audio-monitor'
 import type { Catalog } from '../apps/catalog'
+import type { MediaWatcher } from '../media/media-watcher'
 import type { Launcher } from '../apps/launcher'
 import type { Router } from './router'
 
@@ -36,11 +37,22 @@ export const registerAppHandlers = (
 export type ControlHandlerDeps = {
   /** Null where the platform has no volume control (Windows for now). */
   audio: AudioMonitor | null
+  /** Null when `media-control` is not installed (or not macOS). */
+  media: MediaWatcher | null
 }
 
-export const registerControlHandlers = (router: Router, { audio }: ControlHandlerDeps): void => {
+export const registerControlHandlers = (
+  router: Router,
+  { audio, media }: ControlHandlerDeps,
+): void => {
   router.register('audio.mute', async ({ reqId, target, muted }) => {
     if (!audio) throw new Error('Audio control is not supported on this platform')
     return { type: 'audio.mute.result', reqId, state: await audio.setMuted(target, muted) }
+  })
+
+  router.register('media.command', async ({ reqId, command }) => {
+    if (!media) throw new Error('Media control needs media-control (brew install media-control)')
+    await media.command(command)
+    return { type: 'media.command.result', reqId, ok: true }
   })
 }

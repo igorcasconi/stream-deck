@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer as createNetServer, type Server as NetServer } from 'node:net'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -84,7 +84,7 @@ describe('runStart', () => {
         logError: (message) => errors.push(message),
         waitForShutdown: () => shutdown.promise,
         // No real osascript in tests; audio tests pass a fake volume
-        controls: { volume: null },
+        controls: { volume: null, mediaBin: null },
         ...overrides,
       },
     )
@@ -168,7 +168,7 @@ describe('runStart', () => {
     }
 
     it('pushes the audio state to a client right after it authenticates', async () => {
-      const agent = launch({ controls: { volume: fakeVolume() } })
+      const agent = launch({ controls: { volume: fakeVolume(), mediaBin: null } })
       const client = await authed(await agent.port())
       expect(await nextOfType(client, 'audio.state')).toEqual({
         type: 'audio.state',
@@ -179,7 +179,7 @@ describe('runStart', () => {
     })
 
     it('replays the current state to a client that joins later', async () => {
-      const agent = launch({ controls: { volume: fakeVolume() } })
+      const agent = launch({ controls: { volume: fakeVolume(), mediaBin: null } })
       const port = await agent.port()
       await nextOfType(await authed(port), 'audio.state')
       const late = await authed(port)
@@ -189,7 +189,7 @@ describe('runStart', () => {
     })
 
     it('answers audio.mute with the new state and broadcasts it', async () => {
-      const agent = launch({ controls: { volume: fakeVolume() } })
+      const agent = launch({ controls: { volume: fakeVolume(), mediaBin: null } })
       const client = await authed(await agent.port())
       await nextOfType(client, 'audio.state')
       client.send({ type: 'audio.mute', reqId: 'r1', target: 'input', muted: true })
@@ -206,6 +206,84 @@ describe('runStart', () => {
       const agent = launch()
       const client = await authed(await agent.port())
       client.send({ type: 'audio.mute', reqId: 'r1', target: 'output', muted: true })
+      expect(await nextOfType(client, 'error')).toMatchObject({ reqId: 'r1' })
+      agent.stop()
+      await expect(agent.exit).resolves.toBe(0)
+    })
+  })
+
+  describe('media', () => {
+    const authed = async (port: number) => {
+      const client = await connect(port)
+      clients.push(client)
+      const { token } = await loadOrCreateIdentity({ dir })
+      client.auth(token)
+      expect((await client.next()).type).toBe('auth.ok')
+      return client
+    }
+
+    // Stand-in for Homebrew's media-control: `stream` prints one now playing line, then idles
+    const fakeMediaControl = async () => {
+      const bin = path.join(dir, 'media-control')
+      const payload = JSON.stringify({
+        type: 'data',
+        diff: false,
+        payload: {
+          title: 'Magnética',
+          artist: 'BRAZA',
+          bundleIdentifier: 'com.google.Chrome',
+          elapsedTime: 3,
+          timestamp: '2026-11-24T17:46:30Z',
+          playing: true,
+          artworkData: '/9j/4AAQ',
+          artworkMimeType: 'image/jpeg',
+        },
+      })
+      await writeFile(
+        bin,
+        `#!/bin/sh\nif [ "$1" = stream ]; then echo '${payload}'; exec sleep 30; fi\nexit 0\n`,
+      )
+      await chmod(bin, 0o755)
+      return bin
+    }
+
+    const apps = {
+      listApps: async () => [{ id: 'com.google.Chrome', name: 'Google Chrome' }],
+      launch: async () => ({ ok: true as const }),
+      icon: async () => null,
+    }
+
+    it('pushes now playing with the app name and artwork, and runs commands', async () => {
+      const agent = launch({ apps, controls: { volume: null, mediaBin: await fakeMediaControl() } })
+      const client = await authed(await agent.port())
+
+      const state = await vi.waitFor(
+        async () => {
+          const message = await nextOfType(client, 'media.state')
+          if (!message.media) throw new Error('nothing playing yet')
+          return message
+        },
+        { timeout: 5000 },
+      )
+      expect(state).toMatchObject({
+        media: { title: 'Magnética', artist: 'BRAZA', appName: 'Google Chrome', playing: true },
+        artwork: { mime: 'image/jpeg', data: '/9j/4AAQ' },
+      })
+
+      client.send({ type: 'media.command', reqId: 'r1', command: 'next' })
+      expect(await nextOfType(client, 'media.command.result')).toEqual({
+        type: 'media.command.result',
+        reqId: 'r1',
+        ok: true,
+      })
+      agent.stop()
+      await expect(agent.exit).resolves.toBe(0)
+    })
+
+    it('answers error to media.command without media-control', async () => {
+      const agent = launch()
+      const client = await authed(await agent.port())
+      client.send({ type: 'media.command', reqId: 'r1', command: 'toggle' })
       expect(await nextOfType(client, 'error')).toMatchObject({ reqId: 'r1' })
       agent.stop()
       await expect(agent.exit).resolves.toBe(0)

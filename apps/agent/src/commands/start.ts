@@ -1,11 +1,13 @@
 import { hostname } from 'node:os'
 import type { AgentMessage, Os } from '@stream-deck/shared'
 import { createAudioMonitor } from '../audio/audio-monitor'
+import type { Catalog } from '../apps/catalog'
 import { createCatalog } from '../apps/catalog'
 import { createLauncher } from '../apps/launcher'
 import type { StartCommand } from '../cli'
 import { createClientGate } from '../client-gate'
 import { loadOrCreateIdentity } from '../identity'
+import { createMediaWatcher } from '../media/media-watcher'
 import { startSampling, type MetricsSource } from '../metrics'
 import { pairingPayload, renderPairingQr, resolveHost } from '../pairing'
 import {
@@ -55,23 +57,32 @@ const waitForSignal = (): Promise<void> =>
 // client that joins later gets the latest state replayed (it missed the original broadcast).
 const createLiveServices = (
   broadcast: (message: AgentMessage) => void,
-  controls: PlatformControls,
+  { volume, mediaBin }: PlatformControls,
+  catalog: Catalog,
   metricsSource?: MetricsSource,
 ) => {
   const audio =
-    controls.volume &&
-    createAudioMonitor(controls.volume, (state) => broadcast({ type: 'audio.state', state }))
+    volume && createAudioMonitor(volume, (state) => broadcast({ type: 'audio.state', state }))
+  const media = mediaBin
+    ? createMediaWatcher({
+        bin: mediaBin,
+        appName: async (bundleId) => (await catalog.find(bundleId))?.name ?? bundleId,
+        onChange: broadcast,
+      })
+    : null
   const gates = [
     createClientGate(() =>
       startSampling((data) => broadcast({ type: 'metrics', data }), metricsSource),
     ),
     ...(audio ? [createClientGate(audio.start)] : []),
+    ...(media ? [createClientGate(media.start)] : []),
   ]
   let clientCount = 0
 
   const replay = () => {
     const state = audio?.snapshot()
     if (state) broadcast({ type: 'audio.state', state })
+    if (media) broadcast(media.snapshot())
   }
 
   const onClientCountChange = (count: number) => {
@@ -81,11 +92,10 @@ const createLiveServices = (
     if (joined) replay()
   }
 
-  return { audio, onClientCountChange, stop: () => gates.forEach((gate) => gate.stop()) }
+  return { audio, media, onClientCountChange, stop: () => gates.forEach((gate) => gate.stop()) }
 }
 
-const registerPlatformApps = (server: Server, apps: PlatformApps) => {
-  const catalog = createCatalog(apps.listApps)
+const registerPlatformApps = (server: Server, apps: PlatformApps, catalog: Catalog) => {
   registerAppHandlers(server.router, {
     catalog,
     launcher: createLauncher(catalog, apps.launch),
@@ -104,9 +114,15 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
     const agent = agentMeta(platform)
     const identity = await loadOrCreateIdentity(deps.configDir ? { dir: deps.configDir } : {})
     const host = resolveHost(command.host)
+    const apps = deps.apps ?? platformApps(platform)
+    const catalog = createCatalog(apps.listApps)
+    const controls = deps.controls ?? (await platformControls(platform))
+    if (platform === 'darwin' && !controls.mediaBin)
+      logError('media-control not found: now playing is disabled (brew install media-control)')
     const services = createLiveServices(
       (message) => server.broadcast(message),
-      deps.controls ?? platformControls(platform),
+      controls,
+      catalog,
       deps.metricsSource,
     )
     // Bind all interfaces; `host` is only the address advertised in the QR
@@ -116,8 +132,8 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
       agent,
       onClientCountChange: services.onClientCountChange,
     })
-    registerPlatformApps(server, deps.apps ?? platformApps(platform))
-    registerControlHandlers(server.router, { audio: services.audio })
+    registerPlatformApps(server, apps, catalog)
+    registerControlHandlers(server.router, { audio: services.audio, media: services.media })
     const qr = await renderPairingQr(pairingPayload(identity, host, server.port))
     log(`${qr}\nAgent listening on ${host}:${server.port}`)
     await waitForShutdown()

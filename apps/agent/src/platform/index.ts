@@ -1,5 +1,6 @@
 import type { AppEntry } from '@stream-deck/shared'
 import type { VolumeApi } from '../audio/volume-api'
+import { resolveMediaControl } from '../media/media-control-bin'
 import { iconMac } from './mac/icon'
 import { launchMac, type LaunchResult } from './mac/launch'
 import { listMacApps } from './mac/list-apps'
@@ -37,9 +38,12 @@ export const platformApps = (platform: NodeJS.Platform): PlatformApps => {
 
 export type PlatformControls = {
   volume: VolumeApi | null
+  /** `media-control` path (Homebrew), or null when not installed / not macOS. */
+  mediaBin: string | null
 }
 
 // Windows volume/media control is deferred: handlers answer `error` meanwhile
-export const platformControls = (platform: NodeJS.Platform): PlatformControls => ({
-  volume: platform === 'darwin' ? createMacVolume() : null,
-})
+export const platformControls = async (platform: NodeJS.Platform): Promise<PlatformControls> => {
+  if (platform !== 'darwin') return { volume: null, mediaBin: null }
+  return { volume: createMacVolume(), mediaBin: await resolveMediaControl() }
+}
