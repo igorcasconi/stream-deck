@@ -559,8 +559,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] 15 slots; vazio → callback de picker; preenchido → DeckButton
-- [ ] ~4 testes passam
+- [x] 15 slots; vazio → callback de picker; preenchido → DeckButton
+- [x] ~4 testes passam
 
 **Tests**: component · **Gate**: quick
 
@@ -575,9 +575,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Troca de perfil → `connect` do novo, `disconnect` do anterior
-- [ ] Status offline → banner re-scan navega para `pair`
-- [ ] ~5 testes passam
+- [x] Troca de perfil → `connect` do novo, `disconnect` do anterior
+- [x] Status offline → banner re-scan navega para `pair`
+- [x] ~5 testes passam
 
 **Tests**: component · **Gate**: full
 
