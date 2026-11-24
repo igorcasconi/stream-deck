@@ -57,4 +57,9 @@ describe('edgeZone', () => {
   ])('x=%i → %i', (x, zone) => {
     expect(edgeZone(x, 400)).toBe(zone)
   })
+
+  it('reports no edge before the pager has been measured', () => {
+    expect(edgeZone(10, 0)).toBe(0)
+    expect(edgeZone(500, 0)).toBe(0)
+  })
 })

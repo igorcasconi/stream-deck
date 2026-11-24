@@ -42,6 +42,7 @@ export const slotFromPoint = ({ x, y }: Point, area: Size, grid: Grid): number |
 /** -1 near the left edge, 1 near the right edge, 0 elsewhere (`x` relative to the pager). */
 export const edgeZone = (x: number, width: number): EdgeZone => {
   'worklet'
+  if (width <= 0) return 0
   if (x < EDGE_ZONE) return -1
   if (x > width - EDGE_ZONE) return 1
   return 0

@@ -76,13 +76,18 @@ export function DeckPager({
     showPage(target)
   }
 
-  const drag = useDeckDrag({ grid, currentPage: () => currentRef.current, turnPage, onMove })
+  const drag = useDeckDrag({
+    area,
+    grid,
+    currentPage: () => currentRef.current,
+    turnPage,
+    onMove,
+  })
 
   const onLayout = ({ nativeEvent }: LayoutChangeEvent) => {
     const { width: areaWidth, height } = nativeEvent.layout
     setMeasured({ width: areaWidth, height })
-    drag.bounds.set((bounds) => ({ ...bounds, width: areaWidth, height }))
-    area.current?.measureInWindow((x, y) => drag.bounds.set((bounds) => ({ ...bounds, x, y })))
+    drag.layout({ width: areaWidth, height })
   }
   const onScrollEnd = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (width > 0) showPage(Math.round(nativeEvent.contentOffset.x / width))
