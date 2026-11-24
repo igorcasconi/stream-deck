@@ -22,11 +22,25 @@ export const metricsSchema = z.object({
   ts: z.number(),
 })
 
+/** `inputMuted: null` = no input device whose volume can be changed. */
+export const audioStateSchema = z.object({
+  outputMuted: z.boolean(),
+  inputMuted: z.boolean().nullable(),
+})
+
+export const audioTargetSchema = z.enum(['input', 'output'])
+
 export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('auth'), token: nonEmpty, protocol: z.literal(PROTOCOL_VERSION) }),
   z.object({ type: z.literal('apps.list'), reqId: nonEmpty }),
   z.object({ type: z.literal('app.open'), reqId: nonEmpty, appId: nonEmpty }),
   z.object({ type: z.literal('app.icon'), reqId: nonEmpty, appId: nonEmpty }),
+  z.object({
+    type: z.literal('audio.mute'),
+    reqId: nonEmpty,
+    target: audioTargetSchema,
+    muted: z.boolean(),
+  }),
 ])
 
 export const agentMessageSchema = z.union([
@@ -45,6 +59,8 @@ export const agentMessageSchema = z.union([
     error: z.enum(['not_found', 'launch_failed']),
   }),
   z.object({ type: z.literal('app.icon.result'), reqId: nonEmpty, png: z.string().nullable() }),
+  z.object({ type: z.literal('audio.state'), state: audioStateSchema }),
+  z.object({ type: z.literal('audio.mute.result'), reqId: nonEmpty, state: audioStateSchema }),
   z.object({ type: z.literal('error'), reqId: nonEmpty.optional(), message: z.string() }),
 ])
 
@@ -52,6 +68,8 @@ export type Os = z.infer<typeof osSchema>
 export type AgentInfo = z.infer<typeof agentInfoSchema>
 export type AppEntry = z.infer<typeof appEntrySchema>
 export type Metrics = z.infer<typeof metricsSchema>
+export type AudioState = z.infer<typeof audioStateSchema>
+export type AudioTarget = z.infer<typeof audioTargetSchema>
 export type ClientMessage = z.infer<typeof clientMessageSchema>
 export type AgentMessage = z.infer<typeof agentMessageSchema>
 

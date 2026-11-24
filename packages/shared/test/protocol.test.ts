@@ -19,6 +19,21 @@ describe('parseClientMessage', () => {
     msgs.forEach((msg) => expect(parseClientMessage(json(msg))).toEqual(msg))
   })
 
+  it('accepts audio.mute for each target', () => {
+    const msgs = [
+      { type: 'audio.mute', reqId: 'r1', target: 'input', muted: true },
+      { type: 'audio.mute', reqId: 'r2', target: 'output', muted: false },
+    ]
+    msgs.forEach((msg) => expect(parseClientMessage(json(msg))).toEqual(msg))
+  })
+
+  it('rejects audio.mute with an unknown target or missing flag', () => {
+    expect(
+      parseClientMessage(json({ type: 'audio.mute', reqId: 'r', target: 'mic', muted: true })),
+    ).toBeNull()
+    expect(parseClientMessage(json({ type: 'audio.mute', reqId: 'r', target: 'input' }))).toBeNull()
+  })
+
   it('returns null for invalid JSON', () => {
     expect(parseClientMessage('{not json')).toBeNull()
   })
@@ -81,5 +96,20 @@ describe('parseAgentMessage', () => {
       { type: 'error', message: 'bad message' },
     ]
     msgs.forEach((msg) => expect(parseAgentMessage(json(msg))).toEqual(msg))
+  })
+
+  it('accepts audio.state and audio.mute.result, with an unavailable input', () => {
+    const msgs = [
+      { type: 'audio.state', state: { outputMuted: false, inputMuted: true } },
+      { type: 'audio.state', state: { outputMuted: true, inputMuted: null } },
+      { type: 'audio.mute.result', reqId: 'r1', state: { outputMuted: true, inputMuted: false } },
+    ]
+    msgs.forEach((msg) => expect(parseAgentMessage(json(msg))).toEqual(msg))
+  })
+
+  it('rejects audio.state without outputMuted', () => {
+    expect(
+      parseAgentMessage(json({ type: 'audio.state', state: { inputMuted: false } })),
+    ).toBeNull()
   })
 })
