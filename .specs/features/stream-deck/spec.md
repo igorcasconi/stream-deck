@@ -254,7 +254,7 @@ Fluxo: rodar agente no PC → escanear QR no celular → perfil criado → adici
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
 | PAIR-01..06 | P1: Parear via QR | In Tasks | Implementing |
-| PROF-01..05 | P1: Perfis por computador | In Tasks | In Tasks |
+| PROF-01..05 | P1: Perfis por computador | In Tasks | Implementing |
 | LAUNCH-01..10 | P1: Botões que abrem apps | In Tasks | Implementing |
 | TEL-01..04 | P1: CPU/RAM + data/hora | In Tasks | Implementing |
 | CONN-01..05 | P1: Conexão resiliente | In Tasks | Implementing |

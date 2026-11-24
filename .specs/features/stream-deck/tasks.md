@@ -490,9 +490,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Formatação de bytes/percentual; offline mostra `—`
-- [ ] Clock atualiza na virada do minuto (fake timers)
-- [ ] ~6 testes passam
+- [x] Formatação de bytes/percentual; offline mostra `—`
+- [x] Clock atualiza na virada do minuto (fake timers)
+- [x] ~6 testes passam
 
 **Tests**: component · **Gate**: quick
 
@@ -507,9 +507,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Troca chama `setActive`; excluir pede confirmação
-- [ ] Sem perfis → estado vazio com ação
-- [ ] ~6 testes passam
+- [x] Troca chama `setActive`; excluir pede confirmação
+- [x] Sem perfis → estado vazio com ação
+- [x] ~6 testes passam
 
 **Tests**: component · **Gate**: quick
 
@@ -524,10 +524,10 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (expo-haptics)
 
 **Done when**:
-- [ ] Toque duplo durante pending → 1 request
-- [ ] Resposta `not_found`/timeout → estado error
-- [ ] Offline → disabled
-- [ ] ~7 testes passam
+- [x] Toque duplo durante pending → 1 request
+- [x] Resposta `not_found`/timeout → estado error
+- [x] Offline → disabled
+- [x] ~7 testes passam
 
 **Tests**: component · **Gate**: quick
 
@@ -542,9 +542,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Busca filtra case/acento-insensitive
-- [ ] 500 apps mockados renderizam sem erro (virtualização)
-- [ ] ~5 testes passam
+- [x] Busca filtra case/acento-insensitive
+- [x] 500 apps mockados renderizam sem erro (virtualização)
+- [x] ~5 testes passam
 
 **Tests**: component · **Gate**: quick
 
