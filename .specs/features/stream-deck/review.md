@@ -9,6 +9,7 @@
 | **Subagents** | 6 of 6 — Security, Requirements, Tests, Architecture, Regression, Performance |
 | **Docs loaded** | `stream-deck/spec.md`, `stream-deck/context.md`, `stream-deck/design.md`, `stream-deck/tasks.md`, `TESTING.md`, `AGENTS.md` (mobile), `CLAUDE.md` (global), `manual-checklist.md`, `README.md` |
 | **Gates** | 279 testes passando (agent 82, mobile 175, shared 22); `tsc` limpo nos 3 pacotes |
+| **Corrigidos** | SECURITY, 3 CRITICAL e 5 PERFORMANCE — ✅ marcados abaixo (commits `6d42ca8`…`HEAD`) |
 | **Findings** | 3 CRITICAL · 1 SECURITY · 5 PERFORMANCE · 14 WARNING · 26 SUGGESTION |
 
 Windows (T6, T13, T15, T31 manual, T38, T39, T41) adiado por decisão ("Mac primeiro") — não contado como falha.
@@ -17,21 +18,21 @@ Windows (T6, T13, T15, T31 manual, T38, T39, T41) adiado por decisão ("Mac prim
 
 ## SECURITY (1)
 
-- **`apps/agent/src/server/ws-server.ts:88` — WebSocketServer sem `maxPayload`.** Default do `ws` = 100 MiB; frames aceitos e parseados (2× `JSON.parse`) antes do auth. Host sem token na LAN pressiona memória/CPU do PC (agente sempre ligado via KeepAlive). Maior mensagem legítima do cliente < 200 B. **Fix:** `new WebSocketServer({ server: http, maxPayload: 16 * 1024 })`; opcional `.max(256)` nos `z.string()` de `token`/`appId`/`reqId`.
+- ✅ **`apps/agent/src/server/ws-server.ts:88` — WebSocketServer sem `maxPayload`.** Default do `ws` = 100 MiB; frames aceitos e parseados (2× `JSON.parse`) antes do auth. Host sem token na LAN pressiona memória/CPU do PC (agente sempre ligado via KeepAlive). Maior mensagem legítima do cliente < 200 B. **Fix:** `new WebSocketServer({ server: http, maxPayload: 16 * 1024 })`; opcional `.max(256)` nos `z.string()` de `token`/`appId`/`reqId`.
 
 ## CRITICAL (3)
 
-- **`apps/mobile/src/features/connection/components/connection-banner.tsx:6` — banner "Re-escanear QR" não aparece com agente fora do ar (CONN-03).** Banner só cobre `offline` (NetInfo sem rede) e `unauthorized`. Agente parado ou IP trocado → status `reconnecting` indefinidamente, sem banner e sem caminho para `/pair`. Contradiz design (tabela de erros) e README. Teste só cobre `offline`/`unauthorized`. **Fix:** incluir `reconnecting` (ou após N tentativas) no banner + teste.
-- **`apps/mobile/src/features/profiles/profile-switcher.tsx:10` — sem como parear um 2º PC.** Únicos caminhos para `/pair`: `EmptyState` (só sem perfis) e o banner (só offline/unauthorized). Com 1 perfil online, impossível adicionar outro PC — bloqueia o Independent Test de PROF e o item pendente do checklist. **Fix:** botão "+ Parear" fixo no `ProfileSwitcher`.
-- **`apps/mobile/app.json:14` — APK release não conecta (`ws://` cleartext bloqueado).** Cleartext só está liberado nos manifests debug; main manifest sem `usesCleartextTraffic` e targetSdk ≥ 28 → OkHttp recusa `ws://`. O fluxo "APK instalável" do README (`assembleRelease`) gera app que nunca conecta; device test passou com dev build. **Fix:** plugin `expo-build-properties` → `android.usesCleartextTraffic: true`; registrar no design o risco aceito (token em claro na LAN).
+- ✅ **`apps/mobile/src/features/connection/components/connection-banner.tsx:6` — banner "Re-escanear QR" não aparece com agente fora do ar (CONN-03).** Banner só cobre `offline` (NetInfo sem rede) e `unauthorized`. Agente parado ou IP trocado → status `reconnecting` indefinidamente, sem banner e sem caminho para `/pair`. Contradiz design (tabela de erros) e README. Teste só cobre `offline`/`unauthorized`. **Fix:** incluir `reconnecting` (ou após N tentativas) no banner + teste.
+- ✅ **`apps/mobile/src/features/profiles/profile-switcher.tsx:10` — sem como parear um 2º PC.** Únicos caminhos para `/pair`: `EmptyState` (só sem perfis) e o banner (só offline/unauthorized). Com 1 perfil online, impossível adicionar outro PC — bloqueia o Independent Test de PROF e o item pendente do checklist. **Fix:** botão "+ Parear" fixo no `ProfileSwitcher`.
+- ✅ **`apps/mobile/app.json:14` — APK release não conecta (`ws://` cleartext bloqueado).** Cleartext só está liberado nos manifests debug; main manifest sem `usesCleartextTraffic` e targetSdk ≥ 28 → OkHttp recusa `ws://`. O fluxo "APK instalável" do README (`assembleRelease`) gera app que nunca conecta; device test passou com dev build. **Fix:** plugin `expo-build-properties` → `android.usesCleartextTraffic: true`; registrar no design o risco aceito (token em claro na LAN).
 
 ## PERFORMANCE (5)
 
-- **`apps/mobile/src/app/index.tsx:18` + `apps/mobile/src/features/deck/app-icon.tsx:17` — deck inteiro re-renderiza a cada métrica (2 s).** `useConnection` assina `status` e `metrics`; `Deck` e cada `AppIcon` só usam `status`. Pager com `removeClippedSubviews={false}` mantém todas as páginas → ~45 árvores de botão reconciliadas a cada 2 s, 24/7. **Fix:** `useConnectionStatus(id)` que seleciona só `status`.
-- **`apps/mobile/src/features/deck/app-icon.tsx:26` — data URI ~25 KB remontada a cada render.** **Fix:** `useMemo` do `source` por `png` (+ item acima).
-- **`apps/agent/src/platform/mac/list-apps.ts:82` — 3 spawns de `plutil` por app em lotes com barreira.** ~900–1500 processos por scan com 300–500 apps; lote espera o mais lento. **Fix:** 1 `plutil -convert json -o -` por app (fallback `-extract`) + `createLimiter` no lugar de `mapInBatches`.
-- **`apps/agent/src/apps/catalog.ts:35` — TTL expirado bloqueia `list`/`find` até o rescan.** Picker aberto após > 60 s espera scan inteiro (ligado aos timeouts corrigidos em `f7a770d`). **Fix:** stale-while-revalidate (devolve snapshot e revalida em background).
-- **`apps/mobile/src/features/deck/icon-cache.ts:34` — cache de ícones sem limite nem limpeza.** ~12,5 MB por perfil rolando picker de 500 apps; ícones órfãos ao remover perfil. **Fix:** apagar chaves `${id}:` no `remove` do perfil; opcional limitar.
+- ✅ **`apps/mobile/src/app/index.tsx:18` + `apps/mobile/src/features/deck/app-icon.tsx:17` — deck inteiro re-renderiza a cada métrica (2 s).** `useConnection` assina `status` e `metrics`; `Deck` e cada `AppIcon` só usam `status`. Pager com `removeClippedSubviews={false}` mantém todas as páginas → ~45 árvores de botão reconciliadas a cada 2 s, 24/7. **Fix:** `useConnectionStatus(id)` que seleciona só `status`.
+- ✅ **`apps/mobile/src/features/deck/app-icon.tsx:26` — data URI ~25 KB remontada a cada render.** **Fix:** `useMemo` do `source` por `png` (+ item acima).
+- ✅ **`apps/agent/src/platform/mac/list-apps.ts:82` — 3 spawns de `plutil` por app em lotes com barreira.** ~900–1500 processos por scan com 300–500 apps; lote espera o mais lento. **Fix:** 1 `plutil -convert json -o -` por app (fallback `-extract`) + `createLimiter` no lugar de `mapInBatches`.
+- ✅ **`apps/agent/src/apps/catalog.ts:35` — TTL expirado bloqueia `list`/`find` até o rescan.** Picker aberto após > 60 s espera scan inteiro (ligado aos timeouts corrigidos em `f7a770d`). **Fix:** stale-while-revalidate (devolve snapshot e revalida em background).
+- ✅ **`apps/mobile/src/features/deck/icon-cache.ts:34` — cache de ícones sem limite nem limpeza.** ~12,5 MB por perfil rolando picker de 500 apps; ícones órfãos ao remover perfil. **Fix:** apagar chaves `${id}:` no `remove` do perfil; opcional limitar.
 
 ## WARNING (14)
 
