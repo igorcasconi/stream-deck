@@ -692,9 +692,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] 10 botões, 5×3 → 3×2: 2 páginas, ordem preservada
-- [ ] `moveButton` entre páginas
-- [ ] ~8 testes passam
+- [x] 10 botões, 5×3 → 3×2: 2 páginas, ordem preservada
+- [x] `moveButton` entre páginas
+- [x] ~8 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -709,9 +709,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] N páginas renderizadas; indicador reflete página
-- [ ] Editor altera grid via `setGrid`
-- [ ] ~4 testes passam
+- [x] N páginas renderizadas; indicador reflete página
+- [x] Editor altera grid via `setGrid`
+- [x] ~4 testes passam
 
 **Tests**: component · **Gate**: quick
 
@@ -726,9 +726,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (gesture-handler, reanimated atuais)
 
 **Done when**:
-- [ ] Component: drop em slot chama `moveButton` correto
+- [x] Component: drop em slot chama `moveButton` correto
 - [ ] Manual: reordenar e reiniciar app → posição mantida
-- [ ] ~3 testes passam
+- [x] ~3 testes passam
 
 **Tests**: component · **Gate**: full
 

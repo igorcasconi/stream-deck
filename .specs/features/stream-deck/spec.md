@@ -260,7 +260,7 @@ Fluxo: rodar agente no PC → escanear QR no celular → perfil criado → adici
 | CONN-01..05 | P1: Conexão resiliente | In Tasks | Implementing |
 | UX-01..05 | P1: Deck dedicado | In Tasks | Implementing |
 | WTHR-01..05 | P2: Clima | In Tasks | Implementing |
-| GRID-01..04 | P2: Grade/páginas | In Tasks | In Tasks |
+| GRID-01..04 | P2: Grade/páginas | In Tasks | Implementing |
 | AUTO-01..05 | P2: Autostart | In Tasks | In Tasks |
 | FOCUS-01..03 | P2: Abrir ou focar Windows | In Tasks | In Tasks |
 | ICON-01..03 | P3: Ícones reais | In Tasks | In Tasks |
