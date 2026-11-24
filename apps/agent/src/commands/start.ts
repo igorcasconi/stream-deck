@@ -59,7 +59,11 @@ const createMetricsGate = (onSample: (metrics: Metrics) => void, source?: Metric
 
 const registerPlatformApps = (server: Server, apps: PlatformApps) => {
   const catalog = createCatalog(apps.listApps)
-  registerAppHandlers(server.router, { catalog, launcher: createLauncher(catalog, apps.launch) })
+  registerAppHandlers(server.router, {
+    catalog,
+    launcher: createLauncher(catalog, apps.launch),
+    icon: apps.icon,
+  })
 }
 
 export const runStart = async (command: StartCommand, deps: StartDeps = {}): Promise<number> => {

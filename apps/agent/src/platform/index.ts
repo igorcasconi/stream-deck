@@ -1,20 +1,31 @@
 import type { AppEntry } from '@stream-deck/shared'
+import { iconMac } from './mac/icon'
 import { launchMac, type LaunchResult } from './mac/launch'
 import { listMacApps } from './mac/list-apps'
 
 export type PlatformApps = {
   listApps: () => Promise<AppEntry[]>
   launch: (id: string) => Promise<LaunchResult>
+  icon: (id: string) => Promise<string | null>
 }
 
-const macApps: PlatformApps = { listApps: () => listMacApps(), launch: (id) => launchMac(id) }
+const macApps: PlatformApps = {
+  listApps: () => listMacApps(),
+  launch: (id) => launchMac(id),
+  icon: (id) => iconMac(id),
+}
 
 // Windows list/launch land in T13/T15 (blocked on the T6 spike)
 const windowsPending = (): never => {
   throw new Error('Windows app support is not implemented yet')
 }
 
-const windowsApps: PlatformApps = { listApps: windowsPending, launch: windowsPending }
+// Windows icons land in T41: the app falls back to its generic icon meanwhile
+const windowsApps: PlatformApps = {
+  listApps: windowsPending,
+  launch: windowsPending,
+  icon: async () => null,
+}
 
 export const platformApps = (platform: NodeJS.Platform): PlatformApps => {
   if (platform === 'darwin') return macApps

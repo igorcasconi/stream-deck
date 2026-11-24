@@ -21,16 +21,21 @@ describe('app handlers', () => {
   const setup = async (launchResult: LaunchResult = { ok: true }) => {
     const listApps = vi.fn().mockResolvedValue(apps)
     const launch = vi.fn().mockResolvedValue(launchResult)
+    const icon = vi.fn().mockResolvedValue('iVBORw0KGgo=')
     const catalog = createCatalog(listApps)
     const server = await createServer({ port: 0, host: '127.0.0.1', identity, agent })
-    registerAppHandlers(server.router, { catalog, launcher: createLauncher(catalog, launch) })
+    registerAppHandlers(server.router, {
+      catalog,
+      launcher: createLauncher(catalog, launch),
+      icon,
+    })
     servers.push(server)
 
     const client = await connect(server.port)
     clients.push(client)
     client.auth(identity.token)
     await client.next()
-    return { client, listApps, launch }
+    return { client, listApps, launch, icon }
   }
 
   afterEach(async () => {
@@ -89,5 +94,41 @@ describe('app handlers', () => {
       ok: false,
       error: 'launch_failed',
     })
+  })
+
+  it('app.icon returns the PNG of a listed app (catalog loaded on demand)', async () => {
+    const { client, icon, listApps } = await setup()
+
+    client.send({ type: 'app.icon', reqId: 'r6', appId: 'com.apple.Notes' })
+
+    await expect(client.next()).resolves.toEqual({
+      type: 'app.icon.result',
+      reqId: 'r6',
+      png: 'iVBORw0KGgo=',
+    })
+    expect(icon).toHaveBeenCalledExactlyOnceWith('com.apple.Notes')
+    expect(listApps).toHaveBeenCalledOnce()
+  })
+
+  it('app.icon of an unknown id replies null without extracting', async () => {
+    const { client, icon } = await setup()
+
+    client.send({ type: 'app.icon', reqId: 'r7', appId: 'com.example.Evil' })
+
+    await expect(client.next()).resolves.toEqual({
+      type: 'app.icon.result',
+      reqId: 'r7',
+      png: null,
+    })
+    expect(icon).not.toHaveBeenCalled()
+  })
+
+  it('app.icon forwards a failed extraction as null', async () => {
+    const { client, icon } = await setup()
+    icon.mockResolvedValue(null)
+
+    client.send({ type: 'app.icon', reqId: 'r8', appId: 'com.apple.Safari' })
+
+    await expect(client.next()).resolves.toMatchObject({ png: null })
   })
 })

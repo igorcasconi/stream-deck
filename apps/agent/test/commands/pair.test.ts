@@ -47,7 +47,11 @@ describe('runPair', () => {
         configDir: dir,
         log: (m) => startLogs.push(m),
         waitForShutdown: () => Promise.resolve(),
-        apps: { listApps: async () => [], launch: async () => ({ ok: true }) },
+        apps: {
+          listApps: async () => [],
+          launch: async () => ({ ok: true }),
+          icon: async () => null,
+        },
       },
     )
     await expect(start).resolves.toBe(0)
