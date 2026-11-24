@@ -15,7 +15,7 @@ Executar em aparelho Android 10+ real com o agente no PC. Marcar `[x]` e anotar 
 ## Perfis (PROF)
 
 - [x] Sem perfis → estado vazio com "Parear PC"
-- [x] Dois PCs pareados → seletor no topo; trocar mostra grade e métricas do PC escolhido
+- [ ] Dois PCs pareados → seletor no topo; trocar mostra grade e métricas do PC escolhido (pendente: Windows)
 - [x] Renomear perfil persiste; excluir pede confirmação
 - [x] Fechar e reabrir o app → perfis, botões e perfil ativo restaurados
 
@@ -50,7 +50,7 @@ Executar em aparelho Android 10+ real com o agente no PC. Marcar `[x]` e anotar 
 
 ## Resultado
 
-| Plataforma | Resultado | Observações                         |
-| ---------- | --------- | ----------------------------------- |
-| macOS      | OK        | Todos os itens P1 validados         |
-| Windows    |           | (pendente — Windows testado depois) |
+| Plataforma | Resultado | Observações                           |
+| ---------- | --------- | ------------------------------------- |
+| macOS      | OK        | P1 validado, exceto troca entre 2 PCs |
+| Windows    |           | (pendente — Windows testado depois)   |
