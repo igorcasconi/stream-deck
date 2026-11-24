@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react-native'
 import { useConnectionStore } from '@/features/connection/store'
 import { AppIcon } from '../app-icon'
 import type { IconRequest } from '../icon-cache'
-import { iconStorage, loadIcon, readIcon } from '../icon-cache'
+import { iconStorage, loadIcon, readIcon, removeProfileIcons } from '../icon-cache'
 
 const PNG = 'iVBORw0KGgo='
 
@@ -40,6 +40,19 @@ describe('icon cache', () => {
       loadIcon('p1', 'x', jest.fn().mockRejectedValue(new Error('timeout'))),
     ).resolves.toBeNull()
     expect(readIcon('p1', 'x')).toBeNull()
+  })
+})
+
+describe('removeProfileIcons', () => {
+  it("drops only the deleted profile's icons", () => {
+    iconStorage.set('p1:a', PNG)
+    iconStorage.set('p1:b', PNG)
+    iconStorage.set('p10:a', PNG)
+    iconStorage.set('p2:a', PNG)
+
+    removeProfileIcons('p1')
+
+    expect(iconStorage.getAllKeys().sort()).toEqual(['p10:a', 'p2:a'])
   })
 })
 

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import type { AlertButton } from 'react-native'
 import { Alert } from 'react-native'
 import ProfileScreen from '@/app/profile/[id]'
+import { iconStorage } from '@/features/deck/icon-cache'
 import type { Profile } from '@/features/profiles/store'
 import { useProfilesStore } from '@/features/profiles/store'
 
@@ -47,6 +48,7 @@ describe('ProfileScreen', () => {
   })
 
   it('asks confirmation and removes only after confirm', async () => {
+    iconStorage.set('a:com.apple.Safari', 'iVBORw0KGgo=')
     await render(<ProfileScreen />)
 
     await fireEvent.press(screen.getByText('Excluir perfil'))
@@ -56,6 +58,7 @@ describe('ProfileScreen', () => {
     await act(async () => alertButton('Excluir')?.onPress?.())
 
     expect(useProfilesStore.getState().profiles.a).toBeUndefined()
+    expect(iconStorage.getAllKeys()).toEqual([])
     expect(router.back).toHaveBeenCalled()
   })
 

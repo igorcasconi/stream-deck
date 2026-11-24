@@ -20,6 +20,13 @@ const iconKey = (profileId: ProfileId, appId: string) => `${profileId}:${appId}`
 export const readIcon = (profileId: ProfileId, appId: string): string | null =>
   iconStorage.getString(iconKey(profileId, appId)) ?? null
 
+/** Drops every cached icon of a deleted profile (they'd otherwise stay on disk forever). */
+export const removeProfileIcons = (profileId: ProfileId) =>
+  iconStorage
+    .getAllKeys()
+    .filter((key) => key.startsWith(iconKey(profileId, '')))
+    .forEach((key) => iconStorage.remove(key))
+
 // Picker rows and deck buttons can ask for the same icon at once: share one request
 const inflight = new Map<string, Promise<string | null>>()
 

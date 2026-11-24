@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Alert, Text, TextInput, View } from 'react-native'
 import { ActionButton } from '@/features/connection/components/action-button'
+import { removeProfileIcons } from '@/features/deck/icon-cache'
 import { GridEditor } from '@/features/profiles/grid-editor'
 import { useProfilesStore } from '@/features/profiles/store'
 
@@ -35,6 +36,7 @@ export default function ProfileScreen() {
         style: 'destructive',
         onPress: () => {
           remove(id)
+          removeProfileIcons(id)
           goBack()
         },
       },
