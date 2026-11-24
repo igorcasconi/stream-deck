@@ -642,7 +642,7 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 
 **Done when**:
 - [x] Integration: `pair` imprime payload com mesmo `agentId`/token do `start`
-- [ ] Manual macOS: `install` → reboot → app conecta sem ação
+- [x] Manual macOS: `install` → reboot → app conecta sem ação
 - [x] ~4 testes passam
 
 **Tests**: integration · **Gate**: full
