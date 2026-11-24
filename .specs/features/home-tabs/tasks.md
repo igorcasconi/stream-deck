@@ -206,8 +206,8 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Válidos/inválidos (target fora do enum, `inputMuted` null aceito)
-- [ ] ~4 testes passam; gate quick (`packages/shared`)
+- [x] Válidos/inválidos (target fora do enum, `inputMuted` null aceito)
+- [x] ~4 testes passam; gate quick (`packages/shared`)
 
 **Tests**: unit · **Gate**: quick
 **Commit**: `feat(shared): add audio mute messages [H8]`
@@ -223,9 +223,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Start com count>0, stop com 0, idempotente
-- [ ] Testes existentes de start passam; ~3 testes novos
-- [ ] Gate quick (`apps/agent`)
+- [x] Start com count>0, stop com 0, idempotente
+- [x] Testes existentes de start passam; ~3 testes novos
+- [x] Gate quick (`apps/agent`)
 
 **Tests**: unit · **Gate**: quick
 **Commit**: `refactor(agent): extract client gate from metrics wiring [H9]`
@@ -241,9 +241,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Parse de `output volume:100, input volume:31, alert volume:100, output muted:false`
-- [ ] `input volume:missing value` → `inputVolume: null`
-- [ ] Args exatos sem shell; ~5 testes passam; gate quick
+- [x] Parse de `output volume:100, input volume:31, alert volume:100, output muted:false`
+- [x] `input volume:missing value` → `inputVolume: null`
+- [x] Args exatos sem shell; ~5 testes passam; gate quick
 
 **Tests**: unit · **Gate**: quick (`apps/agent`)
 **Commit**: `feat(agent): read and set macos volume [H10]`
@@ -260,9 +260,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Mudança externa detectada no próximo tick; sem mudança → sem emit
-- [ ] Mute/unmute mic restaura nível guardado; sem nível → 50
-- [ ] Falha de leitura mantém estado; ~7 testes (fake timers) passam
+- [x] Mudança externa detectada no próximo tick; sem mudança → sem emit
+- [x] Mute/unmute mic restaura nível guardado; sem nível → 50
+- [x] Falha de leitura mantém estado; ~7 testes (fake timers) passam
 
 **Tests**: unit · **Gate**: quick (`apps/agent`)
 **Commit**: `feat(agent): monitor and toggle audio mute [H11]`
@@ -278,10 +278,10 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Cliente autentica → recebe `audio.state`
-- [ ] `audio.mute` → `audio.mute.result` com estado novo; falha → `error`
-- [ ] ~4 testes de integração (servidor real + volume fake) passam; gate full
-- [ ] Rebuild + `launchctl kickstart` do agente; `osascript` real alterna mute
+- [x] Cliente autentica → recebe `audio.state`
+- [x] `audio.mute` → `audio.mute.result` com estado novo; falha → `error`
+- [x] ~4 testes de integração (servidor real + volume fake) passam; gate full
+- [x] Rebuild + `launchctl kickstart` do agente; `osascript` real alterna mute
 
 **Tests**: integration · **Gate**: full
 **Commit**: `feat(agent): serve audio state and mute commands [H12]`
