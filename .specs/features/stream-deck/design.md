@@ -359,6 +359,7 @@ interface WeatherSettings { mode: 'gps' | 'city'; city?: { name: string; lat: nu
 | QR no terminal | `qrcode` (`toString` type terminal) | Mantido; mesma lib serve PNG se precisar |
 | Ícones (P3) | mac: JXA `NSWorkspace.iconForFile` → PNG; win: `IShellItemImageFactory` via `shell:AppsFolder\<AUMID>` | `.icns` falta em apps com `Assets.car` (macOS 26); `ExtractAssociatedIcon` só 32px e não cobre UWP |
 | Clima | Open-Meteo sem chave | Uso pessoal = não comercial; atribuição CC BY 4.0 nas Settings |
+| Transporte | `ws://` sem TLS; cleartext liberado no APK release via `expo-build-properties` (`usesCleartextTraffic`) | Android ≥ 9 bloqueia cleartext por padrão e network security config não aceita faixas de IP. Risco aceito: token trafega em claro na LAN (sniffing no mesmo Wi-Fi o captura) |
 
 ---
 
