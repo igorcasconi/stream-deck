@@ -1,17 +1,64 @@
-import { PROTOCOL_VERSION } from '@stream-deck/shared'
-import { Link } from 'expo-router'
-import { Pressable, Text, View } from 'react-native'
+import type { AppEntry } from '@stream-deck/shared'
+import { useState } from 'react'
+import { View } from 'react-native'
+import { ConnectionBanner } from '@/features/connection/components/connection-banner'
+import { useConnection } from '@/features/connection/use-connection'
+import { AppPicker } from '@/features/deck/app-picker'
+import { DeckGrid } from '@/features/deck/deck-grid'
+import { LabelEditor } from '@/features/deck/label-editor'
+import { EmptyState } from '@/features/profiles/empty-state'
+import { ProfileSwitcher } from '@/features/profiles/profile-switcher'
+import type { DeckButton, Profile } from '@/features/profiles/store'
+import { selectActiveProfile, useProfilesStore } from '@/features/profiles/store'
+import { StatusBar as DeckStatusBar } from '@/features/status-bar/status-bar'
 
-export default function HomeScreen() {
+// Connecting/disconnecting the active profile is handled app-wide by `useConnectionSync` (root layout).
+function Deck({ profile }: { profile: Profile }) {
+  const { status } = useConnection(profile.id)
+  const addButton = useProfilesStore((s) => s.addButton)
+  const updateButton = useProfilesStore((s) => s.updateButton)
+  const removeButton = useProfilesStore((s) => s.removeButton)
+  const [pickerSlot, setPickerSlot] = useState<number | null>(null)
+  const [editing, setEditing] = useState<DeckButton | null>(null)
+
+  const addApp = (app: AppEntry) => {
+    if (pickerSlot !== null) addButton(profile.id, pickerSlot, { appId: app.id, appName: app.name })
+    setPickerSlot(null)
+  }
+
+  const saveLabel = (label: string | undefined) => {
+    if (editing) updateButton(profile.id, editing.id, { label })
+    setEditing(null)
+  }
+
   return (
-    <View className="flex-1 items-center justify-center gap-4 bg-neutral-950">
-      <Text className="text-2xl font-bold text-white">Stream Deck</Text>
-      <Text className="text-neutral-400">Protocolo v{PROTOCOL_VERSION}</Text>
-      <Link href="/pair" asChild>
-        <Pressable className="rounded-lg bg-neutral-800 px-5 py-3 active:bg-neutral-700">
-          <Text className="font-semibold text-white">Parear computador</Text>
-        </Pressable>
-      </Link>
+    <View className="flex-1 bg-neutral-950">
+      <DeckStatusBar profileId={profile.id} />
+      <ProfileSwitcher />
+      <ConnectionBanner status={status} />
+      <DeckGrid
+        profileId={profile.id}
+        slots={profile.pages[0]}
+        online={status === 'online'}
+        onAdd={setPickerSlot}
+        onEdit={setEditing}
+        onRemove={(button) => removeButton(profile.id, button.id)}
+      />
+      <AppPicker
+        visible={pickerSlot !== null}
+        profileId={profile.id}
+        onSelect={addApp}
+        onClose={() => setPickerSlot(null)}
+      />
+      {editing && (
+        <LabelEditor button={editing} onSave={saveLabel} onClose={() => setEditing(null)} />
+      )}
     </View>
   )
+}
+
+export default function DeckScreen() {
+  const profile = useProfilesStore(selectActiveProfile)
+  if (!profile) return <EmptyState />
+  return <Deck profile={profile} />
 }
