@@ -44,8 +44,11 @@ describe('TabsLayout', () => {
 
   it('switches to the apps tab keeping the header', async () => {
     await renderRouter(routes)
-    await fireEvent.press(screen.getByText('Apps'))
+    expect(screen.getByRole('tab', { name: 'Início' })).toBeSelected()
+    await fireEvent.press(screen.getByRole('tab', { name: 'Apps' }))
     expect(screen).toHavePathname('/apps')
+    expect(screen.getByRole('tab', { name: 'Apps' })).toBeSelected()
+    expect(screen.getByRole('tab', { name: 'Início' })).not.toBeSelected()
     expect(screen.getByText('apps screen')).toBeTruthy()
     expect(screen.getByText('MacBook')).toBeTruthy()
   })

@@ -8,6 +8,7 @@ import { LabelEditor } from '@/features/deck/label-editor'
 import type { SlotPosition } from '@/features/profiles/grid-layout'
 import type { DeckButton, Profile } from '@/features/profiles/store'
 import { selectActiveProfile, useProfilesStore } from '@/features/profiles/store'
+import { TAB_BAR_SPACE } from '@/features/tabs/floating-tab-bar'
 
 // Connecting/disconnecting the active profile is handled app-wide by `useConnectionSync` (root layout).
 // Header (status bar, profile switcher, banner) and the empty state live in the tabs layout.
@@ -33,7 +34,7 @@ function Deck({ profile }: { profile: Profile }) {
   }
 
   return (
-    <View className="flex-1 bg-neutral-950">
+    <View style={{ paddingBottom: TAB_BAR_SPACE }} className="flex-1 bg-neutral-950">
       <Pressable
         accessibilityRole="button"
         onPress={() => setOrganizing((on) => !on)}
