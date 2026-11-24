@@ -2,7 +2,7 @@
 
 **Design**: `.specs/features/home-tabs/design.md`
 **Testing**: `.specs/codebase/TESTING.md`
-**Status**: In Progress
+**Status**: Done
 
 Convenções:
 - Ids `H<N>` (não colidem com `T<N>` do stream-deck). Commit por task: `feat(<scope>): <desc> [H<N>]` (scopes: `shared`, `agent`, `mobile`, `docs`).
@@ -463,9 +463,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] README e checklist atualizados
-- [ ] 📱 Checklist executado pelo usuário
-- [ ] Gate build passa
+- [x] README e checklist atualizados
+- [x] 📱 Checklist executado pelo usuário
+- [x] Gate build passa
 
 **Tests**: none (docs) · **Gate**: build
 **Commit**: `docs: document home tabs and media-control dependency [H22]`

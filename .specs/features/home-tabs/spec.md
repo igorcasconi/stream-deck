@@ -17,10 +17,10 @@ Navegação por tab bar flutuante em pílula centralizada no rodapé, com blur r
 
 ## Goals
 
-- [ ] Alternar entre Início e Apps com um toque, sem perder o perfil ativo nem a conexão
-- [ ] Ver tendência de CPU/RAM dos últimos 60 s do Mac ativo
-- [ ] Controlar a mídia tocando no Mac (anterior, play/pause, próxima) em qualquer app de origem
-- [ ] Mutar/desmutar microfone e saída do Mac com um toque, com estado sempre fiel ao Mac
+- [x] Alternar entre Início e Apps com um toque, sem perder o perfil ativo nem a conexão
+- [x] Ver tendência de CPU/RAM dos últimos 60 s do Mac ativo
+- [x] Controlar a mídia tocando no Mac (anterior, play/pause, próxima) em qualquer app de origem
+- [x] Mutar/desmutar microfone e saída do Mac com um toque, com estado sempre fiel ao Mac
 
 ## Out of Scope
 
@@ -197,9 +197,9 @@ Navegação por tab bar flutuante em pílula centralizada no rodapé, com blur r
 
 ## Success Criteria
 
-- [ ] App abre na tab Início; deck funciona igual na tab Apps (testes existentes do deck passam)
-- [ ] Gráficos de CPU/RAM se movem com dados reais no dispositivo
-- [ ] Mute de microfone e saída funciona pelos dois lados (app ↔ Mac) com atraso ≤ ~2 s
-- [ ] Card mostra e controla mídia do Spotify e do navegador no macOS 26.5
-- [ ] Novo perfil pareado nasce em 4×2
-- [ ] Gates verdes: testes agent/mobile/shared, typecheck, lint, expo-doctor
+- [x] App abre na tab Início; deck funciona igual na tab Apps (testes existentes do deck passam)
+- [x] Gráficos de CPU/RAM se movem com dados reais no dispositivo
+- [x] Mute de microfone e saída funciona pelos dois lados (app ↔ Mac) com atraso ≤ ~2 s
+- [x] Card mostra e controla mídia do Spotify e do navegador no macOS 26.5
+- [x] Novo perfil pareado nasce em 4×2
+- [x] Gates verdes: testes agent/mobile/shared, typecheck, lint, expo-doctor
