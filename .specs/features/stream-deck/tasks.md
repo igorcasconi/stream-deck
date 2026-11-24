@@ -776,9 +776,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] execFile mockado: retorna base64; falha → null
-- [ ] Manual: ícone de app com `Assets.car` (ex. app do sistema) correto
-- [ ] ~3 testes passam
+- [x] execFile mockado: retorna base64; falha → null
+- [x] Manual: ícone de app com `Assets.car` (ex. app do sistema) correto
+- [x] ~3 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -810,8 +810,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Integration: id válido → png; inválido → null sem chamar impl
-- [ ] ~3 testes passam
+- [x] Integration: id válido → png; inválido → null sem chamar impl
+- [x] ~3 testes passam
 
 **Tests**: integration · **Gate**: quick
 
@@ -826,8 +826,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (expo-file-system SDK 58)
 
 **Done when**:
-- [ ] Cache hit não chama `request`; png null → genérico
-- [ ] ~5 testes passam
+- [x] Cache hit não chama `request`; png null → genérico
+- [x] ~5 testes passam
 
 **Tests**: unit + component · **Gate**: quick
 

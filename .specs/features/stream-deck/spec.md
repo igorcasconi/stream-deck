@@ -263,7 +263,7 @@ Fluxo: rodar agente no PC → escanear QR no celular → perfil criado → adici
 | GRID-01..04 | P2: Grade/páginas | In Tasks | Implementing |
 | AUTO-01..05 | P2: Autostart | In Tasks | In Tasks |
 | FOCUS-01..03 | P2: Abrir ou focar Windows | In Tasks | In Tasks |
-| ICON-01..03 | P3: Ícones reais | In Tasks | In Tasks |
+| ICON-01..03 | P3: Ícones reais | In Tasks | Implementing |
 
 IDs numerados na ordem dos critérios de cada story (ex.: `LAUNCH-04` = 4º critério de "Botões que abrem apps").
 
