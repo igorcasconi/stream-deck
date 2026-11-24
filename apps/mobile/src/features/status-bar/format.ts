@@ -12,7 +12,7 @@ export const formatPercent = (value: number) => `${Math.round(value)}%`
 
 const toGb = (bytes: number) => (bytes / GB).toFixed(1)
 
-const ratioPercent = (part: number, total: number) => (total > 0 ? (part / total) * 100 : 0)
+export const ratioPercent = (part: number, total: number) => (total > 0 ? (part / total) * 100 : 0)
 
 export const formatMemory = (used: number, total: number) =>
   `${toGb(used)} / ${toGb(total)} GB (${formatPercent(ratioPercent(used, total))})`
