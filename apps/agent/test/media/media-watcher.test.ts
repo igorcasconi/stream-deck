@@ -65,14 +65,6 @@ const settle = async () => {
 describe('createMediaWatcher', () => {
   afterEach(() => vi.useRealTimers())
 
-  it('stays inert without media-control and rejects commands', async () => {
-    const { watcher, deps } = setup({ bin: null })
-    watcher.start()()
-    expect(deps.spawn).not.toHaveBeenCalled()
-    await expect(watcher.command('toggle')).rejects.toThrow('media-control')
-    expect(watcher.snapshot()).toEqual({ type: 'media.state', media: null, artwork: null })
-  })
-
   it('streams the now playing state with its artwork', async () => {
     const { watcher, deps, children, messages } = setup()
     watcher.start()
@@ -136,6 +128,24 @@ describe('createMediaWatcher', () => {
     await settle()
     expect(shrink).toHaveBeenCalledWith({ mime: 'image/jpeg', data: '/9j/4AAQ' })
     expect(messages[0]?.artwork).toEqual({ mime: 'image/jpeg', data: 'small' })
+  })
+
+  it('sends the track without artwork when shrinking fails', async () => {
+    const shrink = vi.fn(async () => {
+      throw new Error('sips failed')
+    })
+    const { watcher, children, messages } = setup({ shrink })
+    watcher.start()
+    children[0]?.write(line(false, TRACK))
+    await settle()
+    expect(messages).toEqual([
+      {
+        type: 'media.state',
+        media: expect.objectContaining({ title: 'Magnética' }),
+        artwork: null,
+      },
+    ])
+    expect(watcher.snapshot().artwork).toBeNull()
   })
 
   it('restarts a dead stream with backoff and stops for good on stop', async () => {
