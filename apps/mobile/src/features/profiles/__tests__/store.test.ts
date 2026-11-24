@@ -188,4 +188,66 @@ describe('profiles store', () => {
     expect(restored.getState().profiles).toEqual(store.getState().profiles)
     expect(restored.getState().profiles[first].name).toBe('desk-pc')
   })
+
+  describe('grid (P2)', () => {
+    const withButtons = (count: number) => {
+      const store = setup()
+      const id = store.getState().upsertFromPairing(pairing(), info())
+      Array.from({ length: count }, (_, i) =>
+        store.getState().addButton(id, i, { appId: `app.${i}`, appName: `App ${i}` }),
+      )
+      const appIds = () =>
+        store.getState().profiles[id].pages.map((page) => page.map((slot) => slot?.appId ?? null))
+      return { store, id, appIds }
+    }
+
+    it('setGrid 5×3 → 3×2 with 10 buttons: 2 pages, order preserved, persisted', () => {
+      const { store, id, appIds } = withButtons(10)
+      store.getState().setGrid(id, { rows: 2, cols: 3 })
+      expect(store.getState().profiles[id].grid).toEqual({ rows: 2, cols: 3 })
+      expect(appIds()).toEqual([
+        ['app.0', 'app.1', 'app.2', 'app.3', 'app.4', 'app.5'],
+        ['app.6', 'app.7', 'app.8', 'app.9', null, null],
+      ])
+      expect(storage.getString(PROFILES_STORAGE_KEY)).toContain('"rows":2')
+    })
+
+    it('setGrid ignores invalid sizes', () => {
+      const { store, id } = withButtons(1)
+      store.getState().setGrid(id, { rows: 0, cols: 3 })
+      expect(store.getState().profiles[id].grid).toEqual({ rows: 3, cols: 5 })
+    })
+
+    it('moveButton moves across pages and swaps occupied targets', () => {
+      const { store, id, appIds } = withButtons(8)
+      store.getState().setGrid(id, { rows: 2, cols: 2 })
+      store.getState().moveButton(id, { page: 0, slot: 0 }, { page: 1, slot: 3 })
+      expect(appIds()).toEqual([
+        ['app.7', 'app.1', 'app.2', 'app.3'],
+        ['app.4', 'app.5', 'app.6', 'app.0'],
+      ])
+      store.getState().moveButton(id, { page: 1, slot: 3 }, { page: 0, slot: 1 })
+      expect(appIds()).toEqual([
+        ['app.7', 'app.0', 'app.2', 'app.3'],
+        ['app.4', 'app.5', 'app.6', 'app.1'],
+      ])
+    })
+
+    it('moveButton ignores empty sources and out-of-range targets', () => {
+      const { store, id, appIds } = withButtons(2)
+      const before = appIds()
+      store.getState().moveButton(id, { page: 0, slot: 9 }, { page: 0, slot: 0 })
+      store.getState().moveButton(id, { page: 0, slot: 0 }, { page: 5, slot: 0 })
+      expect(appIds()).toEqual(before)
+    })
+
+    it('addButton on the page after the last appends a page; removing its only button trims it', () => {
+      const { store, id } = withButtons(0)
+      const buttonId = store.getState().addButton(id, 2, app, 1)
+      expect(store.getState().profiles[id].pages).toHaveLength(2)
+      store.getState().removeButton(id, buttonId!)
+      expect(store.getState().profiles[id].pages).toHaveLength(1)
+      expect(store.getState().addButton(id, 0, app, 2)).toBeNull()
+    })
+  })
 })
