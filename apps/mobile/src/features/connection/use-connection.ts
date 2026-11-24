@@ -3,8 +3,12 @@ import type { ProfileId } from '@/features/profiles/store'
 import { selectConnection, useConnectionStore } from './store'
 import { startConnectionSync } from './sync'
 
+/** Status only: metrics arrive every 2 s, so components that don't show them must not subscribe. */
+export const useConnectionStatus = (profileId: ProfileId | null) =>
+  useConnectionStore((state) => selectConnection(profileId)(state).status)
+
 export const useConnection = (profileId: ProfileId | null) => {
-  const status = useConnectionStore((state) => selectConnection(profileId)(state).status)
+  const status = useConnectionStatus(profileId)
   const metrics = useConnectionStore((state) => selectConnection(profileId)(state).metrics)
   return { status, metrics }
 }

@@ -2,7 +2,7 @@ import type { AppEntry } from '@stream-deck/shared'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { ConnectionBanner } from '@/features/connection/components/connection-banner'
-import { useConnection } from '@/features/connection/use-connection'
+import { useConnectionStatus } from '@/features/connection/use-connection'
 import { AppPicker } from '@/features/deck/app-picker'
 import { DeckPager } from '@/features/deck/deck-pager'
 import { LabelEditor } from '@/features/deck/label-editor'
@@ -15,7 +15,7 @@ import { StatusBar as DeckStatusBar } from '@/features/status-bar/status-bar'
 
 // Connecting/disconnecting the active profile is handled app-wide by `useConnectionSync` (root layout).
 function Deck({ profile }: { profile: Profile }) {
-  const { status } = useConnection(profile.id)
+  const status = useConnectionStatus(profile.id)
   const addButton = useProfilesStore((s) => s.addButton)
   const updateButton = useProfilesStore((s) => s.updateButton)
   const removeButton = useProfilesStore((s) => s.removeButton)

@@ -1,5 +1,6 @@
+import { useMemo } from 'react'
 import { Image, Text, View } from 'react-native'
-import { useConnection } from '@/features/connection/use-connection'
+import { useConnectionStatus } from '@/features/connection/use-connection'
 import type { ProfileId } from '@/features/profiles/store'
 import type { IconRequest } from './icon-cache'
 import { useAppIcon } from './icon-cache'
@@ -14,18 +15,15 @@ interface AppIconProps {
 }
 
 export function AppIcon({ profileId, appId, name, size, request }: AppIconProps) {
-  const { status } = useConnection(profileId)
+  const status = useConnectionStatus(profileId)
   const png = useAppIcon(profileId, appId, status === 'online', request)
   const box = { width: size, height: size }
+  // Building the ~25 KB data URI is not free: only redo it when the icon changes
+  const source = useMemo(() => png && { uri: `data:image/png;base64,${png}` }, [png])
 
-  if (png) {
+  if (source) {
     return (
-      <Image
-        testID="app-icon-image"
-        accessibilityIgnoresInvertColors
-        source={{ uri: `data:image/png;base64,${png}` }}
-        style={box}
-      />
+      <Image testID="app-icon-image" accessibilityIgnoresInvertColors source={source} style={box} />
     )
   }
 
