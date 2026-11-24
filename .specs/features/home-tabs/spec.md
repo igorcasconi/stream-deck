@@ -164,13 +164,13 @@ Navegação por tab bar flutuante em pílula centralizada no rodapé, com blur r
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| TABS-01 | P1: Tabs — Início como tab inicial | In Tasks | In Tasks |
-| TABS-02 | P1: Tabs — Apps sem regressão do deck | In Tasks | In Tasks |
-| TABS-03 | P1: Tabs — header global nas duas tabs | In Tasks | In Tasks |
-| TABS-04 | P1: Tabs — rotas Stack sobre tabs / EmptyState | In Tasks | In Tasks |
-| BAR-01 | P1: Tab bar — pílula centralizada com blur | In Tasks | In Tasks |
-| BAR-02 | P1: Tab bar — ícones, estado ativo, acessibilidade | In Tasks | In Tasks |
-| BAR-03 | P1: Tab bar — padding inferior das telas | In Tasks | In Tasks |
+| TABS-01 | P1: Tabs — Início como tab inicial | Execute | Verified |
+| TABS-02 | P1: Tabs — Apps sem regressão do deck | Execute | Verified |
+| TABS-03 | P1: Tabs — header global nas duas tabs | Execute | Verified |
+| TABS-04 | P1: Tabs — rotas Stack sobre tabs / EmptyState | Execute | Verified |
+| BAR-01 | P1: Tab bar — pílula centralizada com blur | Execute | Verified |
+| BAR-02 | P1: Tab bar — ícones, estado ativo, acessibilidade | Execute | Verified |
+| BAR-03 | P1: Tab bar — padding inferior das telas | Execute | Verified |
 | CHART-01 | P1: Gráficos — buffer 60 s por perfil | In Tasks | In Tasks |
 | CHART-02 | P1: Gráficos — cards CPU/RAM com área SVG | In Tasks | In Tasks |
 | CHART-03 | P1: Gráficos — offline / troca de perfil / vazio | In Tasks | In Tasks |
@@ -182,7 +182,7 @@ Navegação por tab bar flutuante em pílula centralizada no rodapé, com blur r
 | MEDIA-02 | P2: Mídia — protocolo de estado e comandos | In Tasks | In Tasks |
 | MEDIA-03 | P2: Mídia — card (capa, textos, progresso interpolado) | In Tasks | In Tasks |
 | MEDIA-04 | P2: Mídia — controles e estados vazio/offline/falha | In Tasks | In Tasks |
-| GRID-01 | P3: Grade 4×2 padrão de perfis novos | In Tasks | In Tasks |
+| GRID-01 | P3: Grade 4×2 padrão de perfis novos | Execute | Verified |
 
 **Coverage:** 19 total, 19 mapped to tasks, 0 unmapped
 

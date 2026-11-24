@@ -2,7 +2,7 @@
 
 **Design**: `.specs/features/home-tabs/design.md`
 **Testing**: `.specs/codebase/TESTING.md`
-**Status**: Approved
+**Status**: In Progress
 
 Convenções:
 - Ids `H<N>` (não colidem com `T<N>` do stream-deck). Commit por task: `feat(<scope>): <desc> [H<N>]` (scopes: `shared`, `agent`, `mobile`, `docs`).
@@ -73,9 +73,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: `search`
 
 **Done when**:
-- [ ] Versões SDK-compatíveis instaladas (`expo-blur ~58.0.x`, `react-native-svg 15.16.x`)
-- [ ] `npx expo-doctor` passa
-- [ ] Gate build: full + expo-doctor
+- [x] Versões SDK-compatíveis instaladas (`expo-blur ~58.0.x`, `react-native-svg 15.16.x`)
+- [x] `npx expo-doctor` passa
+- [x] Gate build: full + expo-doctor
 
 **Tests**: none (config) · **Gate**: build
 **Commit**: `chore(mobile): add expo-blur and react-native-svg [H1]`
@@ -91,9 +91,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Novo perfil (`addProfile`) nasce `{rows:2, cols:4}` com 1 página de 8 slots
-- [ ] Perfil persistido 3×5 reidratado continua 3×5
-- [ ] Testes existentes do store ajustados; +2 testes passam
+- [x] Novo perfil (`addProfile`) nasce `{rows:2, cols:4}` com 1 página de 8 slots
+- [x] Perfil persistido 3×5 reidratado continua 3×5
+- [x] Testes existentes do store ajustados; +2 testes passam
 
 **Tests**: unit · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): default new profiles to a 4x2 grid [H2]`
@@ -110,11 +110,11 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: `search` (expo-router/ui Tabs)
 
 **Done when**:
-- [ ] Rota `/` renderiza Início; `/apps` renderiza deck com "Organizar" e pager
-- [ ] Header global presente nas duas tabs; sem perfil → EmptyState
-- [ ] `pair`/`settings`/`profile/[id]` continuam no Stack raiz
-- [ ] Testes do deck-screen migrados passam (sem regressão) + teste de troca de tab
-- [ ] Gate quick passa
+- [x] Rota `/` renderiza Início; `/apps` renderiza deck com "Organizar" e pager
+- [x] Header global presente nas duas tabs; sem perfil → EmptyState
+- [x] `pair`/`settings`/`profile/[id]` continuam no Stack raiz
+- [x] Testes do deck-screen migrados passam (sem regressão) + teste de troca de tab
+- [x] Gate quick passa
 
 **Tests**: component · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): split home and apps into tabs with a shared header [H3]`
@@ -130,10 +130,10 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: `search` (expo-blur v58, expo-symbols)
 
 **Done when**:
-- [ ] Toque no ícone troca de tab; `selected` reflete tab ativa
-- [ ] Labels acessíveis "Início" / "Apps"
-- [ ] ~4 testes de componente passam; gate quick
-- [ ] 📱 Novo dev build: pílula centralizada, blur visível sobre o deck, último botão alcançável
+- [x] Toque no ícone troca de tab; `selected` reflete tab ativa
+- [x] Labels acessíveis "Início" / "Apps"
+- [x] ~4 testes de componente passam; gate quick
+- [x] 📱 Novo dev build: pílula centralizada, blur visível sobre o deck, último botão alcançável
 
 **Tests**: component · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): add floating glass tab bar [H4]`
