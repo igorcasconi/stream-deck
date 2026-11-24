@@ -174,10 +174,10 @@ Navegação por tab bar flutuante em pílula centralizada no rodapé, com blur r
 | CHART-01 | P1: Gráficos — buffer 60 s por perfil | Execute | Verified |
 | CHART-02 | P1: Gráficos — cards CPU/RAM com área SVG | Execute | Verified |
 | CHART-03 | P1: Gráficos — offline / troca de perfil / vazio | Execute | Verified |
-| MUTE-01 | P2: Mute — protocolo de estado + push ao conectar/mudar | In Tasks | In Tasks |
-| MUTE-02 | P2: Mute — saída nativa | In Tasks | In Tasks |
-| MUTE-03 | P2: Mute — microfone via volume 0 + restaurar | In Tasks | In Tasks |
-| MUTE-04 | P2: Mute — botões, visual, desabilitado offline/erro | In Tasks | In Tasks |
+| MUTE-01 | P2: Mute — protocolo de estado + push ao conectar/mudar | Execute | Verified |
+| MUTE-02 | P2: Mute — saída nativa | Execute | Verified |
+| MUTE-03 | P2: Mute — microfone via volume 0 + restaurar | Execute | Verified |
+| MUTE-04 | P2: Mute — botões, visual, desabilitado offline/erro | Execute | Verified |
 | MEDIA-01 | P2: Mídia — adapter MediaRemote no agente (spike macOS 26.5) | In Tasks | In Tasks |
 | MEDIA-02 | P2: Mídia — protocolo de estado e comandos | In Tasks | In Tasks |
 | MEDIA-03 | P2: Mídia — card (capa, textos, progresso interpolado) | In Tasks | In Tasks |

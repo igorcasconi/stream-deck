@@ -298,9 +298,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] `audio.state` atualiza store do perfil certo
-- [ ] Toggle envia `muted: !atual`; erro mantém estado
-- [ ] ~5 testes passam; gate quick
+- [x] `audio.state` atualiza store do perfil certo
+- [x] Toggle envia `muted: !atual`; erro mantém estado
+- [x] ~5 testes passam; gate quick
 
 **Tests**: unit · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): track audio state and toggle mute [H13]`
@@ -316,9 +316,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: `search` (expo-symbols)
 
 **Done when**:
-- [ ] Estados visual/disabled corretos; toque chama toggle
-- [ ] ~4 testes passam; gate quick
-- [ ] 📱 Mutar pelo app reflete no Mac; mutar no Mac reflete no app ≤ ~2 s
+- [x] Estados visual/disabled corretos; toque chama toggle
+- [x] ~4 testes passam; gate quick
+- [x] 📱 Mutar pelo app reflete no Mac; mutar no Mac reflete no app ≤ ~2 s
 
 **Tests**: component · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): add mic and output mute buttons [H14]`
