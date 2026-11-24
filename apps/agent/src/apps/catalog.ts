@@ -5,6 +5,8 @@ export const CATALOG_TTL_MS = 60_000
 export type Catalog = {
   list: () => Promise<AppEntry[]>
   get: (id: string) => AppEntry | undefined
+  /** Loads the catalog first, so lookups work even if the client never sent `apps.list`. */
+  find: (id: string) => Promise<AppEntry | undefined>
 }
 
 type Snapshot = { apps: AppEntry[]; at: number }
@@ -30,12 +32,15 @@ export const createCatalog = (
     }
   }
 
+  const list = () => {
+    if (isFresh(snapshot)) return Promise.resolve(snapshot.apps)
+    pending ??= refresh()
+    return pending
+  }
+
   return {
-    list: () => {
-      if (isFresh(snapshot)) return Promise.resolve(snapshot.apps)
-      pending ??= refresh()
-      return pending
-    },
+    list,
     get: (id) => snapshot?.apps.find((app) => app.id === id),
+    find: async (id) => (await list()).find((app) => app.id === id),
   }
 }

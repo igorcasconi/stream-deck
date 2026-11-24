@@ -56,4 +56,13 @@ describe('createCatalog', () => {
     await expect(catalog.list()).rejects.toThrow('boom')
     await expect(catalog.list()).resolves.toEqual([safari])
   })
+
+  it('find loads the catalog on demand before looking an id up', async () => {
+    const listApps = vi.fn().mockResolvedValue([safari])
+    const catalog = createCatalog(listApps)
+
+    await expect(catalog.find(safari.id)).resolves.toEqual(safari)
+    await expect(catalog.find('com.example.Missing')).resolves.toBeUndefined()
+    expect(listApps).toHaveBeenCalledOnce()
+  })
 })

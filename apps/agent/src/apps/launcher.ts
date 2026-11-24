@@ -11,9 +11,7 @@ export const createLauncher = (
   launch: (id: string) => Promise<LaunchResult>,
 ): Launcher => ({
   open: async (id) => {
-    // Ensures the allowlist is loaded even if the client never sent apps.list (e.g. agent restart)
-    await catalog.list()
-    if (!catalog.get(id)) return { ok: false, error: 'not_found' }
+    if (!(await catalog.find(id))) return { ok: false, error: 'not_found' }
     return launch(id)
   },
 })
