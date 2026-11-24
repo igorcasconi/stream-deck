@@ -7,6 +7,7 @@ import {
 import type { ProfileId } from '@/features/profiles/store'
 import { formatMemory, formatPercent, ratioPercent } from '@/features/status-bar/format'
 import { TAB_BAR_SPACE } from '@/features/tabs/floating-tab-bar'
+import { MediaCard } from './media-card'
 import { MetricCard } from './metric-card'
 import { MuteButton } from './mute-button'
 import { useToggleMute } from './use-toggle-mute'
@@ -80,6 +81,7 @@ export function HomeScreen({ profileId }: { profileId: ProfileId }) {
         <MetricCharts profileId={profileId} />
         <MuteControls profileId={profileId} />
       </View>
+      <MediaCard profileId={profileId} />
     </View>
   )
 }
