@@ -191,8 +191,8 @@ stream-deck-android/
 
 ### Agent — Autostart (P2)
 
-- **macOS**: plist `~/Library/LaunchAgents/tech.streamdeck.agent.plist` (`RunAtLoad`, `KeepAlive`), `launchctl bootstrap gui/$UID` / `bootout`.
-- **Windows**: chave `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` valor `StreamDeckAgent` (via `reg add`/`reg delete`), sem admin. Processo iniciado oculto via `wscript` + `.vbs` launcher ou `conhost --headless` (decidir no spike).
+- **macOS**: plist `~/Library/LaunchAgents/tech.streamdeck.agent.plist` (`RunAtLoad`, `KeepAlive`), `launchctl bootstrap gui/$UID` / `bootout`. Log em `~/Library/Logs/stream-deck-agent.log` (stdout/stderr, inclui o QR).
+- **Windows**: chave `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` valor `StreamDeckAgent` (via `reg add`/`reg delete`), sem admin. Processo iniciado oculto via `wscript.exe` + launcher `%APPDATA%\stream-deck-agent\launch.vbs` (`Run …, 0`). Decidido: `.vbs` em vez de `conhost --headless` (não documentado, ausente em builds antigos do Win10). `install` também inicia o agente na hora; `uninstall` não mata o processo em execução.
 - Aprovado: HKCU Run em vez de Task Scheduler (`schtasks /SC ONLOGON` frequentemente exige admin). Spec AUTO-02 atualizado.
 
 ### Mobile — Storage

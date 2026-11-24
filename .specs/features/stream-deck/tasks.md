@@ -608,8 +608,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Conteúdo do plist validado; args de `launchctl` exatos; uninstall remove arquivo
-- [ ] ~4 testes passam
+- [x] Conteúdo do plist validado; args de `launchctl` exatos; uninstall remove arquivo
+- [x] ~4 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -624,8 +624,8 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Args de `reg` exatos; comando ≤ 260 chars
-- [ ] ~4 testes passam
+- [x] Args de `reg` exatos; comando ≤ 260 chars
+- [x] ~4 testes passam
 - [ ] ⚙ Manual: logoff/logon sobe agente sem janela
 
 **Tests**: unit · **Gate**: quick
@@ -641,9 +641,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Integration: `pair` imprime payload com mesmo `agentId`/token do `start`
+- [x] Integration: `pair` imprime payload com mesmo `agentId`/token do `start`
 - [ ] Manual macOS: `install` → reboot → app conecta sem ação
-- [ ] ~4 testes passam
+- [x] ~4 testes passam
 
 **Tests**: integration · **Gate**: full
 
