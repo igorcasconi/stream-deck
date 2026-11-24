@@ -130,6 +130,8 @@ export const createConnectionManager = ({
         return setStatus(id, 'unauthorized')
       case 'metrics':
         return store.getState().setMetrics(id, msg.data)
+      case 'audio.state':
+        return store.getState().setAudio(id, msg.state)
       default:
         return settle(session, msg)
     }

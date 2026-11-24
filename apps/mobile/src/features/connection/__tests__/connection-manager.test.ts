@@ -81,6 +81,19 @@ describe('ConnectionManager', () => {
     expect(store.getState().connections.p1.metrics).toEqual(data)
   })
 
+  it('stores the audio state pushed by the agent and forgets it on disconnect', () => {
+    const { store, manager } = setup()
+    manager.connect(target)
+    FakeWebSocket.last.accept()
+    const state = { outputMuted: true, inputMuted: null }
+
+    FakeWebSocket.last.receive({ type: 'audio.state', state })
+    expect(store.getState().connections.p1.audio).toEqual(state)
+
+    manager.disconnect('p1')
+    expect(store.getState().connections.p1.audio).toBeNull()
+  })
+
   it('close 4001 → unauthorized with no further attempts', () => {
     const { manager, status } = setup()
     manager.connect(target)

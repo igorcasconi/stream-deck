@@ -1,4 +1,4 @@
-import type { AgentInfo, Metrics } from '@stream-deck/shared'
+import type { AgentInfo, AudioState, Metrics } from '@stream-deck/shared'
 import { create } from 'zustand'
 import { appendSample } from '@/features/metrics/history'
 import type { ProfileId } from '@/features/profiles/store'
@@ -11,6 +11,8 @@ export interface ProfileConnection {
   metrics: Metrics | null
   /** Recent samples for the home charts; survives `reset` so an offline chart stays visible. */
   history: Metrics[]
+  /** Mute state pushed by the agent; null until received (or unsupported). */
+  audio: AudioState | null
   info: AgentInfo | null
 }
 
@@ -22,7 +24,8 @@ export interface ConnectionActions {
   setStatus: (id: ProfileId, status: ConnectionStatus) => void
   setInfo: (id: ProfileId, info: AgentInfo) => void
   setMetrics: (id: ProfileId, metrics: Metrics) => void
-  /** Back to idle and forget the latest metrics (info and history are kept). */
+  setAudio: (id: ProfileId, audio: AudioState) => void
+  /** Back to idle and forget live state: metrics, audio (info and history are kept). */
   reset: (id: ProfileId) => void
 }
 
@@ -32,6 +35,7 @@ export const IDLE_CONNECTION: ProfileConnection = {
   status: 'idle',
   metrics: null,
   history: [],
+  audio: null,
   info: null,
 }
 
@@ -67,7 +71,8 @@ export const createConnectionStore = () =>
           history: appendSample(selectConnection(id)(state).history, metrics),
         }),
       ),
-    reset: (id) => set((state) => patch(state, id, { status: 'idle', metrics: null })),
+    setAudio: (id, audio) => set((state) => patch(state, id, { audio })),
+    reset: (id) => set((state) => patch(state, id, { status: 'idle', metrics: null, audio: null })),
   }))
 
 export type ConnectionStoreApi = ReturnType<typeof createConnectionStore>
