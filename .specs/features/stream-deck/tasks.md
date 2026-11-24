@@ -185,7 +185,7 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (Expo SDK 58 monorepo, NativeWind)
 
 **Done when**:
-- [ ] `npx expo-doctor` sem erros
+- [x] `npx expo-doctor` sem erros
 - [x] `npx expo run:android` (dev build) abre tela inicial em emulador
 - [x] Import de `@stream-deck/shared` resolve no app
 - [x] 1 teste de render smoke passa
