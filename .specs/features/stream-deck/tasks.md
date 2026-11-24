@@ -289,7 +289,7 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Done when**:
 - [x] Integration: processo sobe em porta efêmera, cliente autentica e recebe `metrics` em ≤ 2.5s
 - [x] Porta ocupada → exit code 2
-- [ ] Manual: `node dist/agent.js start` mostra QR legível
+- [x] Manual: `node dist/agent.js start` mostra QR legível
 - [x] ~4 testes passam
 
 **Tests**: integration · **Gate**: full
@@ -474,7 +474,7 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Done when**:
 - [x] Component (camera mockada): scan válido cria perfil; inválido mostra erro; scan duplicado ignorado
 - [x] Permissão negada → botão "Abrir configurações"
-- [ ] Manual: parear com agente real (T11) em emulador/aparelho
+- [x] Manual: parear com agente real (T11) em emulador/aparelho
 - [x] ~6 testes passam
 
 **Tests**: component · **Gate**: full
