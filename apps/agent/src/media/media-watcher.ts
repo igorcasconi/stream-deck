@@ -23,8 +23,8 @@ export type ChildProcessLike = {
 }
 
 export type MediaWatcherDeps = {
-  /** `media-control` path, or null when it is not installed (the watcher stays inert). */
-  bin: string | null
+  /** `media-control` path; without it no watcher is created (see `createLiveServices`). */
+  bin: string
   /** Display name for the app playing, from its bundle id. */
   appName: (bundleId: string) => Promise<string>
   onChange: (message: MediaStateMessage) => void
@@ -94,15 +94,13 @@ export const createMediaWatcher = ({
   }
 
   const start = () => {
-    if (!bin) return () => undefined
-    const binPath = bin
     let stopped = false
     let attempt = 0
     let child: ChildProcessLike | null = null
     let timer: NodeJS.Timeout | undefined
 
     const run = () => {
-      const proc = spawn(binPath, ['stream'])
+      const proc = spawn(bin, ['stream'])
       child = proc
       if (proc.stdout) {
         createInterface({ input: proc.stdout }).on('line', (line) => {
@@ -130,7 +128,6 @@ export const createMediaWatcher = ({
   }
 
   const command = async (cmd: MediaCommand) => {
-    if (!bin) throw new Error('media-control is not installed (brew install media-control)')
     await execFile(bin, [COMMAND_ARGS[cmd]])
   }
 
