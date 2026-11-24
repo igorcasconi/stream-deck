@@ -334,8 +334,8 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] `artwork` ausente vs `null` distinguíveis; `media: null` aceito
-- [ ] ~4 testes passam; gate quick (`packages/shared`)
+- [x] `artwork` ausente vs `null` distinguíveis; `media: null` aceito
+- [x] ~4 testes passam; gate quick (`packages/shared`)
 
 **Tests**: unit · **Gate**: quick
 **Commit**: `feat(shared): add media state and command messages [H15]`
@@ -351,10 +351,10 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Sequência do spike (full → `{playing:false}` → `{playbackRate:0,…}` → `{playing:true}`) produz estados corretos
-- [ ] Payload vazio/sem title → null; JSON inválido ignorado
-- [ ] Artwork key estável em play/pause, muda na troca de faixa
-- [ ] ~8 testes passam; gate quick (`apps/agent`)
+- [x] Sequência do spike (full → `{playing:false}` → `{playbackRate:0,…}` → `{playing:true}`) produz estados corretos
+- [x] Payload vazio/sem title → null; JSON inválido ignorado
+- [x] Artwork key estável em play/pause, muda na troca de faixa
+- [x] ~8 testes passam; gate quick (`apps/agent`)
 
 **Tests**: unit · **Gate**: quick
 **Commit**: `feat(agent): parse media-control stream updates [H16]`
@@ -370,10 +370,10 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Bin ausente → inerte, log único, `command` rejeita
-- [ ] Processo morre → reinicia com backoff; stop não reinicia
-- [ ] Artwork enviada só quando key muda; snapshot sempre com artwork
-- [ ] ~8 testes (spawn/execFile fakes) passam; gate quick
+- [x] Bin ausente → inerte, log único, `command` rejeita
+- [x] Processo morre → reinicia com backoff; stop não reinicia
+- [x] Artwork enviada só quando key muda; snapshot sempre com artwork
+- [x] ~8 testes (spawn/execFile fakes) passam; gate quick
 
 **Tests**: unit · **Gate**: quick (`apps/agent`)
 **Commit**: `feat(agent): watch now playing via media-control [H17]`
