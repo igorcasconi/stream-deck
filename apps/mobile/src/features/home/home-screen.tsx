@@ -21,7 +21,7 @@ function MetricCharts({ profileId }: { profileId: ProfileId }) {
   const dimmed = status !== 'online'
 
   return (
-    <View className="flex-row gap-4">
+    <>
       <MetricCard
         title="CPU"
         value={latest ? formatPercent(latest.cpu) : PLACEHOLDER}
@@ -36,7 +36,7 @@ function MetricCharts({ profileId }: { profileId: ProfileId }) {
         color={COLORS.ram}
         dimmed={dimmed}
       />
-    </View>
+    </>
   )
 }
 
@@ -53,7 +53,7 @@ function MuteControls({ profileId }: { profileId: ProfileId }) {
   const outputMuted = audio?.outputMuted ?? null
 
   return (
-    <View className="w-32 gap-4">
+    <>
       <MuteButton
         label="Microfone"
         icon={ICONS.input}
@@ -69,15 +69,15 @@ function MuteControls({ profileId }: { profileId: ProfileId }) {
         disabled={!online || outputMuted === null || pending !== null}
         onPress={() => outputMuted !== null && setMuted('output', !outputMuted)}
       />
-    </View>
+    </>
   )
 }
 
 export function HomeScreen({ profileId }: { profileId: ProfileId }) {
   return (
     <View style={{ paddingBottom: TAB_BAR_SPACE }} className="flex-1 gap-4 bg-neutral-950 p-4">
-      <MetricCharts profileId={profileId} />
-      <View className="flex-1 flex-row justify-end gap-4">
+      <View className="flex-row gap-4">
+        <MetricCharts profileId={profileId} />
         <MuteControls profileId={profileId} />
       </View>
     </View>

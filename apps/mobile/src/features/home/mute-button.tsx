@@ -19,7 +19,7 @@ export function MuteButton({ label, icon, muted, disabled, onPress }: MuteButton
       disabled={disabled}
       onPress={onPress}
       style={{ opacity: disabled ? 0.4 : 1 }}
-      className={`flex-1 items-center justify-center gap-1 rounded-2xl px-4 ${
+      className={`w-28 items-center justify-center gap-1 rounded-2xl ${
         muted ? 'bg-red-600' : 'bg-neutral-800 active:bg-neutral-700'
       }`}
     >

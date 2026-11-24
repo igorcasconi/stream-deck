@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native'
 import { AreaChart } from './area-chart'
 
-const CHART_HEIGHT = 72
+const CHART_HEIGHT = 48
 
 interface MetricCardProps {
   title: string
@@ -18,7 +18,7 @@ export function MetricCard({ title, value, series, color, dimmed }: MetricCardPr
     <View
       accessibilityLabel={`${title} ${value}`}
       style={{ opacity: dimmed ? 0.4 : 1 }}
-      className="flex-1 gap-2 rounded-2xl bg-neutral-900 p-4"
+      className="flex-1 gap-1 rounded-2xl bg-neutral-900 p-3"
     >
       <View className="flex-row items-baseline justify-between">
         <Text className="text-sm font-semibold text-neutral-400">{title}</Text>
