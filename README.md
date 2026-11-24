@@ -1,6 +1,7 @@
 # Stream Deck Android
 
-Painel tipo stream deck para celular Android: botões que abrem apps no PC, CPU/RAM do PC e data/hora.
+Painel tipo stream deck para celular Android: botões que abrem apps no PC, gráficos de CPU/RAM,
+mídia tocando no PC, mute de microfone/som e data/hora.
 Funciona só na rede local (LAN). Dois componentes:
 
 - **Agente** (`apps/agent`) — Node.js no PC (macOS; Windows em andamento). Expõe WebSocket na LAN, lista e abre apps, envia métricas.
@@ -72,9 +73,12 @@ O APK release usa a keystore de debug do template — serve para uso pessoal, n�
 
 1. Rode o agente no PC.
 2. No app, toque **Parear PC** e escaneie o QR. O perfil é criado com o nome do PC.
-3. Toque um slot vazio (`+`) e escolha um app da lista. Toque o botão para abrir o app no PC.
-4. Long-press no botão → editar rótulo ou remover.
-5. Mais de um PC: pareie cada um; alterne pelo seletor no topo. **Configurar** renomeia/exclui o perfil.
+3. Tab **Início** (casa): gráficos de CPU/RAM dos últimos 60 s, botões de mute do microfone e do som
+   e o card da mídia tocando no PC (anterior / tocar-pausar / próxima).
+4. Tab **Apps** (grade): toque um slot vazio (`+`) e escolha um app. Toque o botão para abrir o app
+   no PC. Perfis novos começam em 4×2; **Configurar** muda linhas × colunas.
+5. Long-press no botão → editar rótulo ou remover.
+6. Mais de um PC: pareie cada um; alterne pelo seletor no topo. **Configurar** renomeia/exclui o perfil.
 
 ## Rede: reserve o IP do PC
 
@@ -83,6 +87,24 @@ Recomendado: **reserva DHCP** no roteador (vincular o MAC do PC a um IP fixo).
 
 Se o IP mudar mesmo assim: toque **Re-escanear QR** no banner de offline. O app reconhece o mesmo PC
 (`agentId`) e atualiza endereço/token **sem perder os botões**.
+
+## Mídia e mute (macOS)
+
+O card de mídia usa o [`media-control`](https://github.com/ungive/media-control) (Homebrew, BSD-3),
+que lê o "tocando agora" do sistema — Spotify, Music, YouTube no navegador etc.:
+
+```bash
+brew install media-control
+launchctl kickstart -k gui/$(id -u)/tech.streamdeck.agent   # se o agente já roda pelo install
+```
+
+Sem ele o agente registra `media-control not found` no log, o card mostra **Nada tocando** e o
+resto funciona normalmente. Ele usa uma brecha do macOS 15.4+ (API privada): uma atualização do
+macOS pode desligar o card até o `media-control` ser atualizado (`brew upgrade media-control`).
+
+Mute: o som usa o mute nativo do macOS. O macOS não tem mute de microfone — o agente zera o volume
+de entrada e restaura o nível anterior ao desmutar (50% se o agente reiniciou com o microfone mudo).
+Mutar pelo próprio Mac aparece no app em até ~2 s. Windows: mídia e mute ainda não suportados.
 
 ## Clima (P2)
 

@@ -48,6 +48,19 @@ Executar em aparelho Android 10+ real com o agente no PC. Marcar `[x]` e anotar 
 - [x] Sem status bar / barra de navegação (também após voltar do background e após diálogo de permissão)
 - [x] Tela ligada 1h parada, sem intervenção
 
+## Home tabs
+
+- [ ] App abre na tab Início; header (status, perfis, banner) visível nas duas tabs
+- [ ] Tab bar: pílula centralizada no rodapé, só ícones, ativa destacada; trocar de tab mantém perfil e conexão
+- [ ] Tab Apps: deck igual ao anterior (adicionar, rótulo, remover, organizar, paginar); última linha não fica sob a barra
+- [ ] Novo perfil pareado nasce em 4×2; perfil antigo mantém a grade salva
+- [ ] Gráficos CPU/RAM: curva cresce pela direita a cada ~2s e preenche 60s; agente parado → esmaecido
+- [ ] Mute som pelo app → Mac muta; mutar no Mac → botão vermelho em ≤ 2s
+- [ ] Mute microfone pelo app → volume de entrada 0; desmutar restaura o nível anterior
+- [ ] Card de mídia: Spotify e YouTube no Chrome mostram capa, título, artista · app e progresso avançando
+- [ ] Anterior / tocar-pausar / próxima controlam o player do Mac
+- [ ] Nada tocando → "Nada tocando", controles apagados; agente parado → controles e mutes desabilitados
+
 ## Resultado
 
 | Plataforma | Resultado | Observações                           |
