@@ -60,7 +60,7 @@ describe('DeckScreen', () => {
     expect(screen.queryByRole('button', { name: 'Re-escanear QR' })).toBeNull()
   })
 
-  it.each(['offline', 'unauthorized'] as const)(
+  it.each(['offline', 'unauthorized', 'reconnecting'] as const)(
     '%s → banner re-scan opens pair',
     async (status) => {
       useConnectionStore.getState().setStatus('a', status)

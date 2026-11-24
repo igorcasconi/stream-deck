@@ -5,6 +5,8 @@ import { ActionButton } from './action-button'
 
 const MESSAGES: Partial<Record<ConnectionStatus, string>> = {
   offline: 'Sem conexão com o computador. Confira o Wi-Fi e se o agente está rodando.',
+  // Agent stopped or its IP changed: retries keep failing, so offer the re-scan right away
+  reconnecting: 'Reconectando ao computador… Se o IP dele mudou, escaneie o QR de novo.',
   unauthorized: 'O computador recusou o pareamento. Escaneie o QR de novo.',
 }
 
