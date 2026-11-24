@@ -1,8 +1,9 @@
 import { hostname } from 'node:os'
-import type { Metrics, Os } from '@stream-deck/shared'
+import type { Os } from '@stream-deck/shared'
 import { createCatalog } from '../apps/catalog'
 import { createLauncher } from '../apps/launcher'
 import type { StartCommand } from '../cli'
+import { createClientGate } from '../client-gate'
 import { loadOrCreateIdentity } from '../identity'
 import { startSampling, type MetricsSource } from '../metrics'
 import { pairingPayload, renderPairingQr, resolveHost } from '../pairing'
@@ -43,20 +44,6 @@ const waitForSignal = (): Promise<void> =>
     process.on('SIGTERM', onSignal)
   })
 
-// Runs the sampler only while at least one authenticated client is connected
-const createMetricsGate = (onSample: (metrics: Metrics) => void, source?: MetricsSource) => {
-  let stopSampling: (() => void) | null = null
-  const stop = () => {
-    stopSampling?.()
-    stopSampling = null
-  }
-  const update = (clientCount: number) => {
-    if (clientCount === 0) return stop()
-    stopSampling ??= startSampling(onSample, source)
-  }
-  return { update, stop }
-}
-
 const registerPlatformApps = (server: Server, apps: PlatformApps) => {
   const catalog = createCatalog(apps.listApps)
   registerAppHandlers(server.router, {
@@ -77,9 +64,8 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
     const agent = agentMeta(platform)
     const identity = await loadOrCreateIdentity(deps.configDir ? { dir: deps.configDir } : {})
     const host = resolveHost(command.host)
-    const metrics = createMetricsGate(
-      (data) => server.broadcast({ type: 'metrics', data }),
-      deps.metricsSource,
+    const metrics = createClientGate(() =>
+      startSampling((data) => server.broadcast({ type: 'metrics', data }), deps.metricsSource),
     )
     // Bind all interfaces; `host` is only the address advertised in the QR
     const server = await createServer({
