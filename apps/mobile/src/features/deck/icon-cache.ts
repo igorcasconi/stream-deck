@@ -1,3 +1,4 @@
+import { createLimiter } from '@stream-deck/shared'
 import { useEffect, useState } from 'react'
 import { createMMKV } from 'react-native-mmkv'
 import type { RequestMessage, ResponseFor } from '@/features/connection/connection-manager'
@@ -22,9 +23,14 @@ export const readIcon = (profileId: ProfileId, appId: string): string | null =>
 // Picker rows and deck buttons can ask for the same icon at once: share one request
 const inflight = new Map<string, Promise<string | null>>()
 
+// A scrolled picker asks for dozens of icons. Send only a few at a time: each request's timeout
+// starts when it's sent, and a flood also delays `apps.list` on the agent
+const MAX_ICON_REQUESTS = 3
+const limitRequests = createLimiter(MAX_ICON_REQUESTS)
+
 const fetchIcon = async (profileId: ProfileId, appId: string, request: IconRequest) => {
   try {
-    const { png } = await request(profileId, { type: 'app.icon', appId })
+    const { png } = await limitRequests(() => request(profileId, { type: 'app.icon', appId }))
     if (png) iconStorage.set(iconKey(profileId, appId), png)
     return png
   } catch {

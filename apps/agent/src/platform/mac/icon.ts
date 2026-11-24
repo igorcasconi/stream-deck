@@ -3,9 +3,15 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
+import { createLimiter } from '@stream-deck/shared'
 import { configDir } from '../../identity'
 
 export const ICON_SIZE = 128
+
+// Each extraction spawns osascript (~0.1 s alone, seconds when dozens run at once):
+// cap them so a scrolling picker can't saturate the machine
+const EXTRACT_CONCURRENCY = 3
+const limitExtraction = createLimiter(EXTRACT_CONCURRENCY)
 
 // Renders the app's icon (Finder's, so it also covers apps whose icon lives in Assets.car)
 // into a 128px bitmap and prints it as base64 PNG; prints nothing for an unknown bundle id.
@@ -69,7 +75,7 @@ export const iconMac = async (
   const file = cacheFile(cacheDir, bundleId)
   const cached = await readCached(file)
   if (cached) return cached
-  const png = await extract(execFile, bundleId)
+  const png = await limitExtraction(() => extract(execFile, bundleId))
   if (!png) return null
   await mkdir(cacheDir, { recursive: true })
   await writeFile(file, Buffer.from(png, 'base64'))
