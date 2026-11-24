@@ -658,9 +658,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: `search` (expo-location SDK 58, react-query)
 
 **Done when**:
-- [ ] fetch mockado: URL com params do design; parse current + daily
-- [ ] Erro mantém último dado + `updatedAt`
-- [ ] ~7 testes passam
+- [x] fetch mockado: URL com params do design; parse current + daily
+- [x] Erro mantém último dado + `updatedAt`
+- [x] ~7 testes passam
 
 **Tests**: unit · **Gate**: quick
 
@@ -675,9 +675,9 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Render com dados / stale / sem dados
-- [ ] Busca de cidade salva seleção
-- [ ] ~5 testes passam
+- [x] Render com dados / stale / sem dados
+- [x] Busca de cidade salva seleção
+- [x] ~5 testes passam
 
 **Tests**: component · **Gate**: quick
 
