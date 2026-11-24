@@ -149,10 +149,10 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] 31 amostras a 2 s → mantém só as de `ts > último - 60 s` (30)
-- [ ] `reset` limpa `metrics` mas mantém `history`
-- [ ] Histórico isolado por perfil
-- [ ] ~5 testes passam; gate quick
+- [x] 31 amostras a 2 s → mantém só as de `ts > último - 60 s` (30)
+- [x] `reset` limpa `metrics` mas mantém `history`
+- [x] Histórico isolado por perfil
+- [x] ~5 testes passam; gate quick
 
 **Tests**: unit · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): keep a 60s metrics history per profile [H5]`
@@ -168,9 +168,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: `search` (react-native-svg)
 
 **Done when**:
-- [ ] `areaPath` com 0/1 valor → string vazia; N valores → path fechado na base; valor > max clampado
-- [ ] `AreaChart` renderiza `Path` com `d` esperado
-- [ ] ~5 testes passam; gate quick
+- [x] `areaPath` com 0/1 valor → string vazia; N valores → path fechado na base; valor > max clampado
+- [x] `AreaChart` renderiza `Path` com `d` esperado
+- [x] ~5 testes passam; gate quick
 
 **Tests**: unit + component · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): add svg area chart [H6]`
@@ -187,10 +187,10 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] CPU azul "N%", RAM verde "usado / total" com série `memUsed/memTotal*100`
-- [ ] Offline → opacidade reduzida mantendo gráfico; sem histórico → sem erro
-- [ ] ~4 testes passam; gate quick
-- [ ] 📱 Gráficos se movendo com dados reais
+- [x] CPU azul "N%", RAM verde "usado / total" com série `memUsed/memTotal*100`
+- [x] Offline → opacidade reduzida mantendo gráfico; sem histórico → sem erro
+- [x] ~4 testes passam; gate quick
+- [x] 📱 Gráficos se movendo com dados reais
 
 **Tests**: component · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): show cpu and ram charts on home [H7]`

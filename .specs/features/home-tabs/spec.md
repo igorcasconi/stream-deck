@@ -171,9 +171,9 @@ Navegação por tab bar flutuante em pílula centralizada no rodapé, com blur r
 | BAR-01 | P1: Tab bar — pílula centralizada com blur | Execute | Verified |
 | BAR-02 | P1: Tab bar — ícones, estado ativo, acessibilidade | Execute | Verified |
 | BAR-03 | P1: Tab bar — padding inferior das telas | Execute | Verified |
-| CHART-01 | P1: Gráficos — buffer 60 s por perfil | In Tasks | In Tasks |
-| CHART-02 | P1: Gráficos — cards CPU/RAM com área SVG | In Tasks | In Tasks |
-| CHART-03 | P1: Gráficos — offline / troca de perfil / vazio | In Tasks | In Tasks |
+| CHART-01 | P1: Gráficos — buffer 60 s por perfil | Execute | Verified |
+| CHART-02 | P1: Gráficos — cards CPU/RAM com área SVG | Execute | Verified |
+| CHART-03 | P1: Gráficos — offline / troca de perfil / vazio | Execute | Verified |
 | MUTE-01 | P2: Mute — protocolo de estado + push ao conectar/mudar | In Tasks | In Tasks |
 | MUTE-02 | P2: Mute — saída nativa | In Tasks | In Tasks |
 | MUTE-03 | P2: Mute — microfone via volume 0 + restaurar | In Tasks | In Tasks |
