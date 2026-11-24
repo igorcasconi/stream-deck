@@ -3,6 +3,7 @@ import { PROTOCOL_VERSION } from '@stream-deck/shared'
 import { storage } from '@/lib/storage'
 import {
   PROFILES_STORAGE_KEY,
+  GRID,
   SLOT_COUNT,
   createProfilesStore,
   selectActiveProfile,
@@ -35,7 +36,7 @@ const setup = () => {
 describe('profiles store', () => {
   beforeEach(() => storage.clearAll())
 
-  it('creates profile from pairing with empty 3x5 grid and sets it active', () => {
+  it('creates profile from pairing with empty 2x4 grid and sets it active', () => {
     const store = setup()
     const id = store.getState().upsertFromPairing(pairing(), info())
     const profile = store.getState().profiles[id]
@@ -46,7 +47,7 @@ describe('profiles store', () => {
       host: '192.168.0.10',
       port: 4455,
       token: 'token-a',
-      grid: { rows: 3, cols: 5 },
+      grid: { rows: 2, cols: 4 },
       createdAt: 1000,
     })
     expect(profile.pages).toHaveLength(1)
@@ -189,19 +190,40 @@ describe('profiles store', () => {
     expect(restored.getState().profiles[first].name).toBe('desk-pc')
   })
 
+  it('keeps the saved grid of an existing profile on rehydrate (no migration)', async () => {
+    const store = setup()
+    const id = store.getState().upsertFromPairing(pairing(), info())
+    const raw = JSON.parse(storage.getString(PROFILES_STORAGE_KEY) as string)
+    raw.state.profiles[id].grid = { rows: 3, cols: 5 }
+    raw.state.profiles[id].pages = [Array(15).fill(null)]
+    storage.set(PROFILES_STORAGE_KEY, JSON.stringify(raw))
+
+    const restored = setup()
+    await restored.persist.rehydrate()
+    expect(restored.getState().profiles[id].grid).toEqual({ rows: 3, cols: 5 })
+    expect(restored.getState().profiles[id].pages[0]).toHaveLength(15)
+  })
+
   describe('grid (P2)', () => {
     const withButtons = (count: number) => {
       const store = setup()
       const id = store.getState().upsertFromPairing(pairing(), info())
       Array.from({ length: count }, (_, i) =>
-        store.getState().addButton(id, i, { appId: `app.${i}`, appName: `App ${i}` }),
+        store
+          .getState()
+          .addButton(
+            id,
+            i % SLOT_COUNT,
+            { appId: `app.${i}`, appName: `App ${i}` },
+            Math.floor(i / SLOT_COUNT),
+          ),
       )
       const appIds = () =>
         store.getState().profiles[id].pages.map((page) => page.map((slot) => slot?.appId ?? null))
       return { store, id, appIds }
     }
 
-    it('setGrid 5×3 → 3×2 with 10 buttons: 2 pages, order preserved, persisted', () => {
+    it('setGrid 2×4 → 2×3 with 10 buttons: 2 pages, order preserved, persisted', () => {
       const { store, id, appIds } = withButtons(10)
       store.getState().setGrid(id, { rows: 2, cols: 3 })
       expect(store.getState().profiles[id].grid).toEqual({ rows: 2, cols: 3 })
@@ -215,7 +237,7 @@ describe('profiles store', () => {
     it('setGrid ignores invalid sizes', () => {
       const { store, id } = withButtons(1)
       store.getState().setGrid(id, { rows: 0, cols: 3 })
-      expect(store.getState().profiles[id].grid).toEqual({ rows: 3, cols: 5 })
+      expect(store.getState().profiles[id].grid).toEqual(GRID)
     })
 
     it('moveButton moves across pages and swaps occupied targets', () => {

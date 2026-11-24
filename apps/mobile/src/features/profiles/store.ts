@@ -16,7 +16,7 @@ import {
   trimPages,
 } from './grid-layout'
 
-export const GRID = { rows: 3, cols: 5 } as const
+export const GRID = { rows: 2, cols: 4 } as const
 export const SLOT_COUNT = GRID.rows * GRID.cols
 
 export type ProfileId = string

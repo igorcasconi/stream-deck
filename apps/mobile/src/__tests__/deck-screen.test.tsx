@@ -8,7 +8,7 @@ import DeckScreen from '@/app/index'
 import { connectionManager } from '@/features/connection/connection-manager'
 import { useConnectionStore } from '@/features/connection/store'
 import type { Profile } from '@/features/profiles/store'
-import { SLOT_COUNT, useProfilesStore } from '@/features/profiles/store'
+import { GRID, SLOT_COUNT, useProfilesStore } from '@/features/profiles/store'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))
 jest.mock('@/features/status-bar/weather-widget', () => ({ WeatherWidget: () => null }))
@@ -28,7 +28,7 @@ const profile: Profile = {
   host: '192.168.0.5',
   port: 47821,
   token: 't',
-  grid: { rows: 3, cols: 5 },
+  grid: { ...GRID },
   pages: [Array.from({ length: SLOT_COUNT }, () => null)],
   createdAt: 0,
 }
