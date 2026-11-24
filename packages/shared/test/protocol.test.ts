@@ -34,6 +34,12 @@ describe('parseClientMessage', () => {
     expect(parseClientMessage(json({ type: 'audio.mute', reqId: 'r', target: 'input' }))).toBeNull()
   })
 
+  it('accepts media.command and rejects unknown commands', () => {
+    const msg = { type: 'media.command', reqId: 'r1', command: 'next' }
+    expect(parseClientMessage(json(msg))).toEqual(msg)
+    expect(parseClientMessage(json({ ...msg, command: 'seek' }))).toBeNull()
+  })
+
   it('returns null for invalid JSON', () => {
     expect(parseClientMessage('{not json')).toBeNull()
   })
@@ -111,5 +117,43 @@ describe('parseAgentMessage', () => {
     expect(
       parseAgentMessage(json({ type: 'audio.state', state: { inputMuted: false } })),
     ).toBeNull()
+  })
+
+  describe('media', () => {
+    const media = {
+      title: 'Magnética',
+      artist: 'BRAZA',
+      album: null,
+      appName: 'Google Chrome',
+      durationSec: 196.06,
+      elapsedSec: 3.18,
+      elapsedAt: 1_795_000_000_000,
+      playing: true,
+    }
+
+    it('accepts media.state with artwork, without it, with null artwork and with no media', () => {
+      const msgs = [
+        { type: 'media.state', media, artwork: { mime: 'image/jpeg', data: '/9j/4AAQ' } },
+        { type: 'media.state', media },
+        { type: 'media.state', media, artwork: null },
+        { type: 'media.state', media: null, artwork: null },
+        { type: 'media.command.result', reqId: 'r1', ok: true },
+      ]
+      msgs.forEach((msg) => expect(parseAgentMessage(json(msg))).toEqual(msg))
+    })
+
+    it('keeps an absent artwork distinct from a null one', () => {
+      const parsed = parseAgentMessage(json({ type: 'media.state', media }))
+      expect(parsed && 'artwork' in parsed).toBe(false)
+    })
+
+    it('rejects media without a title or with a negative position', () => {
+      expect(
+        parseAgentMessage(json({ type: 'media.state', media: { ...media, title: '' } })),
+      ).toBeNull()
+      expect(
+        parseAgentMessage(json({ type: 'media.state', media: { ...media, elapsedSec: -1 } })),
+      ).toBeNull()
+    })
   })
 })

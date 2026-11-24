@@ -30,6 +30,22 @@ export const audioStateSchema = z.object({
 
 export const audioTargetSchema = z.enum(['input', 'output'])
 
+/** Now playing on the computer; `elapsedSec` was the position at `elapsedAt` (epoch ms). */
+export const mediaStateSchema = z.object({
+  title: nonEmpty,
+  artist: z.string().nullable(),
+  album: z.string().nullable(),
+  appName: nonEmpty,
+  durationSec: z.number().min(0).nullable(),
+  elapsedSec: z.number().min(0),
+  elapsedAt: z.number(),
+  playing: z.boolean(),
+})
+
+export const artworkSchema = z.object({ mime: nonEmpty, data: nonEmpty })
+
+export const mediaCommandSchema = z.enum(['toggle', 'next', 'previous'])
+
 export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('auth'), token: nonEmpty, protocol: z.literal(PROTOCOL_VERSION) }),
   z.object({ type: z.literal('apps.list'), reqId: nonEmpty }),
@@ -41,6 +57,7 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
     target: audioTargetSchema,
     muted: z.boolean(),
   }),
+  z.object({ type: z.literal('media.command'), reqId: nonEmpty, command: mediaCommandSchema }),
 ])
 
 export const agentMessageSchema = z.union([
@@ -61,6 +78,13 @@ export const agentMessageSchema = z.union([
   z.object({ type: z.literal('app.icon.result'), reqId: nonEmpty, png: z.string().nullable() }),
   z.object({ type: z.literal('audio.state'), state: audioStateSchema }),
   z.object({ type: z.literal('audio.mute.result'), reqId: nonEmpty, state: audioStateSchema }),
+  // `artwork` absent = keep the current one (sent only when the track changes); null = none
+  z.object({
+    type: z.literal('media.state'),
+    media: mediaStateSchema.nullable(),
+    artwork: artworkSchema.nullable().optional(),
+  }),
+  z.object({ type: z.literal('media.command.result'), reqId: nonEmpty, ok: z.literal(true) }),
   z.object({ type: z.literal('error'), reqId: nonEmpty.optional(), message: z.string() }),
 ])
 
@@ -70,6 +94,9 @@ export type AppEntry = z.infer<typeof appEntrySchema>
 export type Metrics = z.infer<typeof metricsSchema>
 export type AudioState = z.infer<typeof audioStateSchema>
 export type AudioTarget = z.infer<typeof audioTargetSchema>
+export type MediaState = z.infer<typeof mediaStateSchema>
+export type Artwork = z.infer<typeof artworkSchema>
+export type MediaCommand = z.infer<typeof mediaCommandSchema>
 export type ClientMessage = z.infer<typeof clientMessageSchema>
 export type AgentMessage = z.infer<typeof agentMessageSchema>
 
