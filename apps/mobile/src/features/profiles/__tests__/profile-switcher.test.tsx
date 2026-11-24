@@ -54,4 +54,10 @@ describe('EmptyState', () => {
 
     expect(router.push).toHaveBeenCalledWith('/pair')
   })
+
+  it('pairs another computer while a profile is active', async () => {
+    await render(<ProfileSwitcher />)
+    await fireEvent.press(screen.getByRole('button', { name: 'Parear outro computador' }))
+    expect(router.push).toHaveBeenCalledWith('/pair')
+  })
 })

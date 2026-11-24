@@ -11,7 +11,11 @@ export function ProfileSwitcher() {
 
   return (
     <View className="flex-row items-center gap-3 bg-neutral-900 px-4 py-2">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName="gap-2"
+      >
         {Object.values(profiles).map(({ id, name }) => (
           <Pressable
             key={id}
@@ -26,6 +30,14 @@ export function ProfileSwitcher() {
           </Pressable>
         ))}
       </ScrollView>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Parear outro computador"
+        onPress={() => router.push('/pair')}
+        className="rounded-lg bg-neutral-800 px-4 py-2 active:bg-neutral-700"
+      >
+        <Text className="text-white">+ Parear</Text>
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Configurar perfil"
