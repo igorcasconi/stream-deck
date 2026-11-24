@@ -190,8 +190,8 @@ Navegação por tab bar flutuante em pílula centralizada no rodapé, com blur r
 
 ## Open Questions (TODO)
 
-- [ ] Adapter MediaRemote funciona no macOS 26.5 e expõe capa, posição e comandos? — spike no início do design (MEDIA-01).
-- [ ] API do `expo-blur` no Android no SDK 58 (blurMethod) — consultar doc versionada no design (BAR-01).
+- [x] Adapter MediaRemote funciona no macOS 26.5 e expõe capa, posição e comandos? — spike no início do design (MEDIA-01). ✅ Sim: `media-control` 0.9.0 (spike 2026-11-24).
+- [x] API do `expo-blur` no Android no SDK 58 (blurMethod) — consultar doc versionada no design (BAR-01). ✅ `BlurTargetView` + `dimezisBlurViewSdk31Plus`.
 
 ---
 
