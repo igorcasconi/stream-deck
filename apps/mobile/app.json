@@ -74,7 +74,8 @@
             "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "./plugins/with-sensor-landscape"
     ],
     "experiments": {
       "typedRoutes": true,
