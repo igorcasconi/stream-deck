@@ -727,7 +727,7 @@ T6 ──┴→ T41 [P] ─┴→ T42 (← T17) ──→ T43 (← T25)
 
 **Done when**:
 - [x] Component: drop em slot chama `moveButton` correto
-- [ ] Manual: reordenar e reiniciar app → posição mantida
+- [x] Manual: reordenar e reiniciar app → posição mantida
 - [x] ~3 testes passam
 
 **Tests**: component · **Gate**: full
