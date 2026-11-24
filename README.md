@@ -31,6 +31,19 @@ O terminal mostra um QR code e `Agent listening on <IP>:<porta>`.
 - `--port N` — outra porta (padrão: 47821).
 - `--host IP` — força o IP anunciado no QR (útil com várias interfaces de rede).
 - Identidade (`agentId`, token, porta) fica em `~/Library/Application Support/stream-deck-agent/config.json` (macOS) ou `%APPDATA%\stream-deck-agent\config.json` (Windows). Apagar o arquivo invalida os pareamentos.
+- `pair` — mostra o QR de novo sem subir outro agente (útil com o agente em background).
+
+### Iniciar com o sistema
+
+```bash
+node apps/agent/dist/agent.js install    # registra e já inicia em background
+node apps/agent/dist/agent.js uninstall  # remove o registro
+```
+
+- macOS: LaunchAgent `~/Library/LaunchAgents/tech.streamdeck.agent.plist`; log em `~/Library/Logs/stream-deck-agent.log`.
+- Windows: valor `StreamDeckAgent` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (sem admin), roda oculto via `launch.vbs`. `uninstall` não encerra o processo atual (finalize `node.exe` ou faça logoff).
+- O registro aponta para o caminho atual de `node` e `dist/agent.js`: rode `install` de novo se mover o projeto ou trocar a versão do Node.
+- Pare um `start` manual antes do `install` (mesma porta).
 - macOS: se o celular não conecta, libere conexões de entrada para `node` em Ajustes do Sistema › Rede › Firewall.
 
 ## App (Android)
