@@ -178,10 +178,10 @@ Navegação por tab bar flutuante em pílula centralizada no rodapé, com blur r
 | MUTE-02 | P2: Mute — saída nativa | Execute | Verified |
 | MUTE-03 | P2: Mute — microfone via volume 0 + restaurar | Execute | Verified |
 | MUTE-04 | P2: Mute — botões, visual, desabilitado offline/erro | Execute | Verified |
-| MEDIA-01 | P2: Mídia — adapter MediaRemote no agente (spike macOS 26.5) | In Tasks | In Tasks |
-| MEDIA-02 | P2: Mídia — protocolo de estado e comandos | In Tasks | In Tasks |
-| MEDIA-03 | P2: Mídia — card (capa, textos, progresso interpolado) | In Tasks | In Tasks |
-| MEDIA-04 | P2: Mídia — controles e estados vazio/offline/falha | In Tasks | In Tasks |
+| MEDIA-01 | P2: Mídia — adapter MediaRemote no agente (spike macOS 26.5) | Execute | Verified |
+| MEDIA-02 | P2: Mídia — protocolo de estado e comandos | Execute | Verified |
+| MEDIA-03 | P2: Mídia — card (capa, textos, progresso interpolado) | Execute | Verified |
+| MEDIA-04 | P2: Mídia — controles e estados vazio/offline/falha | Execute | Verified |
 | GRID-01 | P3: Grade 4×2 padrão de perfis novos | Execute | Verified |
 
 **Coverage:** 19 total, 19 mapped to tasks, 0 unmapped

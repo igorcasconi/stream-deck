@@ -389,10 +389,10 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Cliente autentica → recebe `media.state` (com artwork)
-- [ ] `media.command` → `ok`; bin ausente → `error`
-- [ ] ~3 testes de integração passam; gate full
-- [ ] Rebuild + kickstart; log mostra stream ativo com cliente conectado
+- [x] Cliente autentica → recebe `media.state` (com artwork)
+- [x] `media.command` → `ok`; bin ausente → `error`
+- [x] ~3 testes de integração passam; gate full
+- [x] Rebuild + kickstart; log mostra stream ativo com cliente conectado
 
 **Tests**: integration · **Gate**: full
 **Commit**: `feat(agent): serve now playing state and media commands [H18]`
@@ -408,9 +408,9 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] `artwork` ausente mantém, `null` remove, presente substitui
-- [ ] Comando envia request; erro → haptic, sem mudar estado
-- [ ] ~5 testes passam; gate quick
+- [x] `artwork` ausente mantém, `null` remove, presente substitui
+- [x] Comando envia request; erro → haptic, sem mudar estado
+- [x] ~5 testes passam; gate quick
 
 **Tests**: unit · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): track now playing state and send media commands [H19]`
@@ -426,8 +426,8 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: NONE
 
 **Done when**:
-- [ ] Pausado → constante; tocando → avança; clamp na duração; `durationSec` null → null
-- [ ] ~5 testes (fake timers) passam; gate quick
+- [x] Pausado → constante; tocando → avança; clamp na duração; `durationSec` null → null
+- [x] ~5 testes (fake timers) passam; gate quick
 
 **Tests**: unit · **Gate**: quick (`apps/mobile`)
 **Commit**: `feat(mobile): interpolate media progress locally [H20]`
@@ -444,10 +444,10 @@ H21, H18 → H22 📱
 **Tools**: MCP NONE · Skill: `search` (expo-symbols)
 
 **Done when**:
-- [ ] Estados: tocando, pausado, sem mídia, offline, sem capa
-- [ ] Botões chamam comando certo
-- [ ] ~5 testes passam; gate full
-- [ ] 📱 Spotify e YouTube no Chrome aparecem e respondem aos controles
+- [x] Estados: tocando, pausado, sem mídia, offline, sem capa
+- [x] Botões chamam comando certo
+- [x] ~5 testes passam; gate full
+- [x] 📱 Spotify e YouTube no Chrome aparecem e respondem aos controles
 
 **Tests**: component · **Gate**: full
 **Commit**: `feat(mobile): add now playing card to home [H21]`
