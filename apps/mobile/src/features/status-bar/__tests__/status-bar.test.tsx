@@ -2,6 +2,8 @@ import { act, render, screen } from '@testing-library/react-native'
 import { useConnectionStore } from '@/features/connection/store'
 import { StatusBar } from '../status-bar'
 
+jest.mock('@/features/status-bar/weather-widget', () => ({ WeatherWidget: () => null }))
+
 const GB = 1024 ** 3
 
 describe('StatusBar', () => {

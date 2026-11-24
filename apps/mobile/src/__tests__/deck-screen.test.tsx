@@ -9,6 +9,7 @@ import type { Profile } from '@/features/profiles/store'
 import { SLOT_COUNT, useProfilesStore } from '@/features/profiles/store'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))
+jest.mock('@/features/status-bar/weather-widget', () => ({ WeatherWidget: () => null }))
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(() => Promise.resolve()),
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
@@ -57,12 +58,15 @@ describe('DeckScreen', () => {
     expect(screen.queryByRole('button', { name: 'Re-escanear QR' })).toBeNull()
   })
 
-  it.each(['offline', 'unauthorized'] as const)('%s → banner re-scan opens pair', async (status) => {
-    useConnectionStore.getState().setStatus('a', status)
-    await render(<DeckScreen />)
-    await fireEvent.press(screen.getByRole('button', { name: 'Re-escanear QR' }))
-    expect(router.push).toHaveBeenCalledWith('/pair')
-  })
+  it.each(['offline', 'unauthorized'] as const)(
+    '%s → banner re-scan opens pair',
+    async (status) => {
+      useConnectionStore.getState().setStatus('a', status)
+      await render(<DeckScreen />)
+      await fireEvent.press(screen.getByRole('button', { name: 'Re-escanear QR' }))
+      expect(router.push).toHaveBeenCalledWith('/pair')
+    },
+  )
 
   it('empty slot → app picker → button saved in that slot', async () => {
     jest.mocked(connectionManager.request).mockResolvedValue({
