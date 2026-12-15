@@ -5,6 +5,8 @@ import type { Catalog } from '../apps/catalog'
 import { createCatalog } from '../apps/catalog'
 import { createLauncher } from '../apps/launcher'
 import type { StartCommand } from '../cli'
+import { createClaudeUsageService } from '../claude/claude-usage-service'
+import { createJsonlLedger } from '../claude/jsonl-ledger'
 import { createClientGate } from '../client-gate'
 import { loadOrCreateIdentity } from '../identity'
 import { createMediaWatcher } from '../media/media-watcher'
@@ -57,7 +59,7 @@ const waitForSignal = (): Promise<void> =>
 // client that joins later gets the latest state replayed to it alone (it missed the broadcast).
 const createLiveServices = (
   broadcast: (message: AgentMessage) => void,
-  { volume, mediaBin }: PlatformControls,
+  { volume, mediaBin, claudeProjects }: PlatformControls,
   catalog: Catalog,
   metricsSource?: MetricsSource,
 ) => {
@@ -71,17 +73,25 @@ const createLiveServices = (
         onChange: broadcast,
       })
     : null
+  const claude = claudeProjects
+    ? createClaudeUsageService({
+        onChange: broadcast,
+        ledger: createJsonlLedger({ root: claudeProjects }),
+      })
+    : null
   const gates = [
     createClientGate(() =>
       startSampling((data) => broadcast({ type: 'metrics', data }), metricsSource),
     ),
     ...(audio ? [createClientGate(audio.start)] : []),
     ...(media ? [createClientGate(media.start)] : []),
+    ...(claude ? [createClientGate(claude.start)] : []),
   ]
   const replay = (send: (message: AgentMessage) => void) => {
     const state = audio?.snapshot()
     if (state) send({ type: 'audio.state', state })
     if (media) send(media.snapshot())
+    if (claude) send(claude.snapshot())
   }
 
   return {
