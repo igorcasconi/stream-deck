@@ -128,6 +128,30 @@ describe('ConnectionManager', () => {
     expect(current()).toBeNull()
   })
 
+  it('stores the claude usage, null hiding it, and keeps it on disconnect (shown dimmed)', () => {
+    const { store, manager } = setup()
+    manager.connect(target)
+    FakeWebSocket.last.accept()
+    const usage = {
+      today: { tokens: 340_000, percent: 12 },
+      week: { tokens: 1_200_000, percent: null },
+    }
+    const current = () => store.getState().connections.p1.claude
+
+    expect(current()).toBeNull()
+    FakeWebSocket.last.receive({ type: 'claude.usage', usage })
+    expect(current()).toEqual(usage)
+
+    manager.disconnect('p1')
+    expect(current()).toEqual(usage)
+    expect(store.getState().connections.p1.media).toBeNull()
+
+    manager.connect(target)
+    FakeWebSocket.last.accept()
+    FakeWebSocket.last.receive({ type: 'claude.usage', usage: null })
+    expect(current()).toBeNull()
+  })
+
   it('close 4001 → unauthorized with no further attempts', () => {
     const { manager, status } = setup()
     manager.connect(target)

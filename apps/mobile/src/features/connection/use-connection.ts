@@ -22,5 +22,8 @@ export const useAudioState = (profileId: ProfileId | null) =>
 export const useMediaState = (profileId: ProfileId | null) =>
   useConnectionStore((state) => selectConnection(profileId)(state).media)
 
+export const useClaudeUsage = (profileId: ProfileId | null) =>
+  useConnectionStore((state) => selectConnection(profileId)(state).claude)
+
 /** Mount once at the app root: keeps the active profile connected for the app's lifetime. */
 export const useConnectionSync = () => useEffect(() => startConnectionSync(), [])
