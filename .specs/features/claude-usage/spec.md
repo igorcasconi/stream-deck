@@ -116,19 +116,19 @@ O agente Mac lê os logs locais do Claude Code para contar os tokens e consulta 
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| CLU-01 | P1: Tokens — leitura incremental dos JSONL a cada 5 min | In Tasks | In Tasks |
-| CLU-02 | P1: Tokens — soma sem cache_read + deduplicação | In Tasks | In Tasks |
-| CLU-03 | P1: Tokens — janelas Hoje (meia-noite local) / Semana (fallback 7 dias) | In Tasks | In Tasks |
-| CLU-04 | P1: Tokens — mensagem `claude.usage` (na mudança + após `auth.ok`) | In Tasks | In Tasks |
+| CLU-01 | P1: Tokens — leitura incremental dos JSONL a cada 5 min | In Tasks | Implementing |
+| CLU-02 | P1: Tokens — soma sem cache_read + deduplicação | In Tasks | Done |
+| CLU-03 | P1: Tokens — janelas Hoje (meia-noite local) / Semana (fallback 7 dias) | In Tasks | Done |
+| CLU-04 | P1: Tokens — mensagem `claude.usage` (na mudança + após `auth.ok`) | In Tasks | Implementing |
 | CLU-05 | P1: Tokens — layout 60/40 e card com dois mini-blocos + ícone | In Tasks | In Tasks |
 | CLU-06 | P1: Tokens — formato abreviado | In Tasks | In Tasks |
 | CLU-07 | P1: Tokens — "—" no valor faltante e esmaecido offline | In Tasks | In Tasks |
 | CLU-08 | P1: % — consulta ao endpoint OAuth a cada 5 min, credencial no Keychain | In Tasks | In Tasks |
-| CLU-09 | P1: % — janela da semana alinhada a `resets_at` | In Tasks | In Tasks |
-| CLU-10 | P1: % — fórmula da fatia do dia | In Tasks | In Tasks |
+| CLU-09 | P1: % — janela da semana alinhada a `resets_at` | In Tasks | Implementing |
+| CLU-10 | P1: % — fórmula da fatia do dia | In Tasks | Implementing |
 | CLU-11 | P1: % — anel de progresso (arco laranja, 12h, horário, clamp 100%) | In Tasks | In Tasks |
 | CLU-12 | P1: % — falha do endpoint degrada para % `null` | In Tasks | In Tasks |
-| CLU-13 | P1: Visibilidade — `null` sem fontes ou sem uso na semana | In Tasks | In Tasks |
+| CLU-13 | P1: Visibilidade — `null` sem fontes ou sem uso na semana | In Tasks | Done |
 | CLU-14 | P1: Visibilidade — `MediaCard` 100% quando `null` | In Tasks | In Tasks |
 
 **Coverage:** 14 total, 14 mapped to tasks, 0 unmapped

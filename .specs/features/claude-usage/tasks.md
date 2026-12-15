@@ -2,7 +2,7 @@
 
 **Design**: `.specs/features/claude-usage/design.md`
 **Testing**: `.specs/codebase/TESTING.md`
-**Status**: Approved
+**Status**: In Progress
 
 Convenções:
 - IDs `C<N>`, para não colidir com `T<N>`/`H<N>`.
@@ -81,17 +81,17 @@ C5, C10, C13 → C14 📱
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] `parseAgentMessage` aceita:
+- [x] `parseAgentMessage` aceita:
   - `{type:'claude.usage', usage:null}`;
   - payload completo;
   - `tokens`/`percent` `null` por período.
-- [ ] `parseAgentMessage` rejeita:
+- [x] `parseAgentMessage` rejeita:
   - `tokens` negativo ou não inteiro;
   - `percent` negativo;
   - `usage` ausente.
-- [ ] `percent > 100` aceito (só `min(0)`).
-- [ ] `PROTOCOL_VERSION` inalterado.
-- [ ] Gate quick (`-w packages/shared`) passa; ≥5 testes novos.
+- [x] `percent > 100` aceito (só `min(0)`).
+- [x] `PROTOCOL_VERSION` inalterado.
+- [x] Gate quick (`-w packages/shared`) passa; ≥5 testes novos.
 
 **Tests**: unit · **Gate**: quick
 
@@ -109,24 +109,25 @@ C5, C10, C13 → C14 📱
 **Depends on**: None
 **Reuses**: padrão de deps injetáveis (`media-watcher.ts`)
 **Requirement**: CLU-01, CLU-02
+**Nota (execução)**: sem `FsLike`. Os testes usam diretório temporário real, como `identity.test.ts`. O critério de mtime é provado com `utimes`.
 
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Linha `assistant` com `usage` vira `UsageEntry`.
-- [ ] Viram `null`:
+- [x] Linha `assistant` com `usage` vira `UsageEntry`.
+- [x] Viram `null`:
   - linha sem `usage`;
   - JSON inválido;
   - linha sem `message.id`.
-- [ ] 3 linhas com o mesmo `id`+`requestId` resultam em 1 entrada.
-- [ ] Busca recursiva inclui `<sessão>/subagents/*.jsonl`.
-- [ ] Arquivos com `mtime < since` não são lidos (fs fake conta as leituras).
-- [ ] Segundo `refresh` lê só os bytes novos.
-- [ ] Linha final sem `\n` não é consumida e o offset para antes dela.
-- [ ] Arquivo truncado (`size < offset`) relido do 0; arquivo removido sai do mapa de offsets.
-- [ ] `root` inexistente → `refresh` retorna `false`, sem lançar.
-- [ ] `prune(before)` remove entradas antigas.
-- [ ] Gate quick (`-w apps/agent`) passa; ≥11 testes.
+- [x] 3 linhas com o mesmo `id`+`requestId` resultam em 1 entrada.
+- [x] Busca recursiva inclui `<sessão>/subagents/*.jsonl`.
+- [x] Arquivos com `mtime < since` não são lidos (fs fake conta as leituras).
+- [x] Segundo `refresh` lê só os bytes novos.
+- [x] Linha final sem `\n` não é consumida e o offset para antes dela.
+- [x] Arquivo truncado (`size < offset`) relido do 0; arquivo removido sai do mapa de offsets.
+- [x] `root` inexistente → `refresh` retorna `false`, sem lançar.
+- [x] `prune(before)` remove entradas antigas.
+- [x] Gate quick (`-w apps/agent`) passa; ≥11 testes.
 
 **Tests**: unit · **Gate**: quick
 
@@ -139,24 +140,25 @@ C5, C10, C13 → C14 📱
 **Where**: `apps/agent/src/claude/compute-usage.ts` + `apps/agent/test/claude/compute-usage.test.ts`
 **Depends on**: C1, C2
 **Reuses**: tipos `ClaudeUsage` (C1) e `UsageEntry` (C2)
+**Nota (execução)**: recebe `dayStart: number`, não uma função `timeZoneStart`. Quem chama (C4) calcula a meia-noite local.
 **Requirement**: CLU-02, CLU-03, CLU-09, CLU-10, CLU-13
 
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Soma `input + output + cacheCreation`; `cache_read` não entra (o fixture o inclui para provar).
-- [ ] Hoje = `[dayStart, now]`.
-- [ ] Semana:
+- [x] Soma `input + output + cacheCreation`; `cache_read` não entra (o fixture o inclui para provar).
+- [x] Hoje = `[dayStart, now]`.
+- [x] Semana:
   - `windowStartedAt`, quando presente;
   - senão `resetsAt − 7d`;
   - sem weekly, `now − 7d`.
-- [ ] `dayPercent = week% × dayTokens ÷ weekTokens`; `weekTokens = 0` → 0; sem weekly → `null`.
-- [ ] `hasJsonl = false` → tokens `null` nos dois períodos.
-- [ ] Retorna `null` quando:
+- [x] `dayPercent = week% × dayTokens ÷ weekTokens`; `weekTokens = 0` → 0; sem weekly → `null`.
+- [x] `hasJsonl = false` → tokens `null` nos dois períodos.
+- [x] Retorna `null` quando:
   - `!hasJsonl && weekly === null`;
   - `weekTokens = 0` e `week%` é 0 ou `null`.
-- [ ] `weekTokens = 0` com `week% > 0` → payload visível com tokens `0`.
-- [ ] Gate quick passa; ≥10 testes.
+- [x] `weekTokens = 0` com `week% > 0` → payload visível com tokens `0`.
+- [x] Gate quick passa; ≥10 testes.
 
 **Tests**: unit · **Gate**: quick
 
