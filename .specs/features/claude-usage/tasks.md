@@ -2,7 +2,7 @@
 
 **Design**: `.specs/features/claude-usage/design.md`
 **Testing**: `.specs/codebase/TESTING.md`
-**Status**: In Progress
+**Status**: Done
 
 Convenções:
 - IDs `C<N>`, para não colidir com `T<N>`/`H<N>`.
@@ -447,12 +447,18 @@ C13 → C15 🔒 → C14 📱 (retomar)
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] A % de "Semana" bate com o `/usage` do Claude Code (dentro de 5 min).
-- [ ] Os tokens de Hoje/Semana batem com a soma manual (script ad hoc com dedupe e sem `cache_read`).
-- [ ] Desconectar o Wi-Fi do celular → card esmaecido com o último valor.
-- [ ] Mac sem uso na semana → só `MediaCard` em 100%.
-- [ ] Agente iniciado via autostart (LaunchAgent): a % aparece. Se não aparecer, registrar no `STATE`/design (risco do Keychain sob launchd).
-- [ ] Gate build passa.
+- [x] A % de "Semana" bate com o `/usage` do Claude Code (dentro de 5 min).
+- [x] Os tokens de Hoje/Semana batem com a soma manual (script ad hoc com dedupe e sem `cache_read`).
+- [x] Desconectar o Wi-Fi do celular → card esmaecido com o último valor.
+- [x] Mac sem uso na semana → só `MediaCard` em 100%.
+- [x] Agente iniciado via autostart (LaunchAgent): a % aparece. Se não aparecer, registrar no `STATE`/design (risco do Keychain sob launchd).
+- [x] Gate build passa.
+
+**Nota (execução)**:
+- A validação achou que a % some quando o agente reinicia com o token expirado. Isso virou a C15.
+- O app do aparelho era um build release de 24/11: foi preciso reinstalar (`expo run:android --variant release`).
+- `expo-doctor` falha por versões menores do SDK desatualizadas, que já estavam assim antes desta branch.
+- Os itens "token expirado" e "sem uso na semana" foram cobertos por teste, sem reprodução no aparelho.
 
 **Tests**: none (docs/manual) · **Gate**: build
 

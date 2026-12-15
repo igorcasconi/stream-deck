@@ -20,9 +20,9 @@ O agente Mac lê os logs locais do Claude Code para contar os tokens e consulta 
 
 ## Goals
 
-- [ ] Ver no celular a % do limite semanal do Claude e a fatia gasta hoje, sem abrir nada no Mac
-- [ ] Ver os tokens gastos hoje e na semana, em formato abreviado
-- [ ] Card só aparece quando há uso do Claude no Mac, sem ocupar espaço à toa
+- [x] Ver no celular a % do limite semanal do Claude e a fatia gasta hoje, sem abrir nada no Mac
+- [x] Ver os tokens gastos hoje e na semana, em formato abreviado
+- [x] Card só aparece quando há uso do Claude no Mac, sem ocupar espaço à toa
 
 ## Out of Scope
 
@@ -145,7 +145,7 @@ O agente Mac lê os logs locais do Claude Code para contar os tokens e consulta 
 
 ## Success Criteria
 
-- [ ] % de "Semana" bate com o `/usage` do Claude Code (dentro de um ciclo de 5 min)
-- [ ] Tokens de Hoje/Semana batem com a soma manual dos JSONL (sem `cache_read`, deduplicados)
-- [ ] Sem uso do Claude na semana, a home fica idêntica à atual (`MediaCard` em 100%)
-- [ ] Falha do endpoint não derruba o agente: o card continua mostrando os tokens
+- [x] % de "Semana" bate com o `/usage` do Claude Code (dentro de um ciclo de 5 min)
+- [x] Tokens de Hoje/Semana batem com a soma manual dos JSONL (sem `cache_read`, deduplicados)
+- [x] Sem uso do Claude na semana, a home fica idêntica à atual (`MediaCard` em 100%)
+- [x] Falha do endpoint não derruba o agente: o card continua mostrando os tokens
