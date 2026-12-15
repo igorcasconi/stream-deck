@@ -103,4 +103,53 @@ describe('createWeeklySource', () => {
     await weekly()
     log.mock.calls.flat().forEach((message) => expect(String(message)).not.toContain('sk-ant'))
   })
+
+  describe('with a store', () => {
+    const memoryStore = (saved: WeeklyUsage | null) => {
+      const state = { saved }
+      return Object.assign(state, {
+        load: vi.fn(async () => state.saved),
+        save: vi.fn(async (usage: WeeklyUsage) => {
+          state.saved = usage
+        }),
+      })
+    }
+
+    const source = (store: ReturnType<typeof memoryStore>, token: string | null, time = T0) =>
+      createWeeklySource({
+        readToken: async () => token,
+        fetchUsage: async () => ok(12),
+        claudeVersion: async () => '2.1.400',
+        now: () => time,
+        log: vi.fn(),
+        store,
+      })
+
+    it('uses the saved usage after a restart with an expired token', async () => {
+      const store = memoryStore(usage(9))
+      await expect(source(store, null)()).resolves.toEqual(usage(9))
+      expect(store.load).toHaveBeenCalledTimes(1)
+    })
+
+    it('drops a saved usage whose window has reset', async () => {
+      const store = memoryStore(usage(9))
+      await expect(source(store, null, T0 + 3 * 24 * 60 * MIN)()).resolves.toBeNull()
+    })
+
+    it('saves each official usage it fetches', async () => {
+      const store = memoryStore(usage(9))
+      const weekly = source(store, 'tok')
+      await expect(weekly()).resolves.toEqual(usage(12))
+      expect(store.save).toHaveBeenCalledWith(usage(12))
+      await weekly()
+      expect(store.load).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps working when the store fails', async () => {
+      const store = memoryStore(null)
+      store.load.mockRejectedValueOnce(new Error('EACCES'))
+      store.save.mockRejectedValueOnce(new Error('ENOSPC'))
+      await expect(source(store, 'tok')()).resolves.toEqual(usage(12))
+    })
+  })
 })

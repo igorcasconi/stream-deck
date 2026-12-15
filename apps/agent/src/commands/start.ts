@@ -9,8 +9,9 @@ import { createClaudeUsageService } from '../claude/claude-usage-service'
 import type { WeeklyUsage } from '../claude/compute-usage'
 import { createJsonlLedger } from '../claude/jsonl-ledger'
 import { createWeeklySource } from '../claude/weekly-source'
+import { createWeeklyStore } from '../claude/weekly-store'
 import { createClientGate } from '../client-gate'
-import { loadOrCreateIdentity } from '../identity'
+import { defaultConfigDir, loadOrCreateIdentity } from '../identity'
 import { createMediaWatcher } from '../media/media-watcher'
 import { startSampling, type MetricsSource } from '../metrics'
 import { pairingPayload, renderPairingQr, resolveHost } from '../pairing'
@@ -65,8 +66,8 @@ const createLiveServices = (
   broadcast: (message: AgentMessage) => void,
   { volume, mediaBin, claudeProjects }: PlatformControls,
   catalog: Catalog,
-  metricsSource?: MetricsSource,
-  claudeWeekly?: () => Promise<WeeklyUsage | null>,
+  metricsSource: MetricsSource | undefined,
+  claudeWeekly: () => Promise<WeeklyUsage | null>,
 ) => {
   const audio = volume
     ? createAudioMonitor(volume, (state) => broadcast({ type: 'audio.state', state }))
@@ -82,7 +83,7 @@ const createLiveServices = (
     ? createClaudeUsageService({
         onChange: broadcast,
         ledger: createJsonlLedger({ root: claudeProjects }),
-        weekly: claudeWeekly ?? createWeeklySource(),
+        weekly: claudeWeekly,
       })
     : null
   const gates = [
@@ -138,7 +139,8 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
       controls,
       catalog,
       deps.metricsSource,
-      deps.claudeWeekly,
+      deps.claudeWeekly ??
+        createWeeklySource({ store: createWeeklyStore(deps.configDir ?? defaultConfigDir()) }),
     )
     // Bind all interfaces; `host` is only the address advertised in the QR
     const server = await createServer({

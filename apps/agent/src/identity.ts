@@ -26,7 +26,7 @@ export const configDir = ({ platform, env, home }: ConfigDirContext): string => 
   return path.posix.join(env.XDG_CONFIG_HOME ?? path.posix.join(home, '.config'), APP_DIR_NAME)
 }
 
-const defaultConfigDir = (): string =>
+export const defaultConfigDir = (): string =>
   configDir({ platform: process.platform, env: process.env, home: homedir() })
 
 const isValidPort = (value: unknown): value is number =>
