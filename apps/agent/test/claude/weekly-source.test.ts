@@ -64,6 +64,15 @@ describe('createWeeklySource', () => {
     expect(fetchedAt).toEqual([0, 5, 15, 35, 65, 95, 100, 105, 110, 115, 120, 125, 130])
   })
 
+  it('waits 5 min after a success before calling the endpoint again (clients reconnecting)', async () => {
+    const source = setup([ok(9), ok(10)])
+    await source.at(0)
+    await expect(source.at(1)).resolves.toEqual(usage(9))
+    await source.at(4)
+    expect(source.fetchUsage).toHaveBeenCalledTimes(1)
+    await expect(source.at(5)).resolves.toEqual(usage(10))
+  })
+
   it('does not call the endpoint without a valid token', async () => {
     const source = setup([], null)
     await expect(source.at(0)).resolves.toBeNull()

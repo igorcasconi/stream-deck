@@ -65,6 +65,8 @@ export const createWeeklySource = ({
     if (result.kind === 'ok') {
       last = result.usage
       rateLimits = 0
+      // Each client reconnect starts a read: keep the endpoint at one call per interval
+      nextFetchAt = time + CLAUDE_USAGE_INTERVAL_MS
       await store.save(last).catch((error: Error) => log(`claude usage: ${error.message}`))
       return
     }
