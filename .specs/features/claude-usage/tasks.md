@@ -182,12 +182,12 @@ C5, C10, C13 → C14 📱
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Primeiro tick emite `claude.usage`; tick seguinte com o mesmo resultado não emite.
-- [ ] Mudança nos tokens emite de novo.
-- [ ] Stop cancela o timer (fake timers) e o tick em voo não emite depois do stop.
-- [ ] Exceção no ledger é logada e o próximo tick é agendado mesmo assim.
-- [ ] `snapshot()` antes do primeiro tick → `{type:'claude.usage', usage:null}`.
-- [ ] Gate quick passa; ≥6 testes.
+- [x] Primeiro tick emite `claude.usage`; tick seguinte com o mesmo resultado não emite.
+- [x] Mudança nos tokens emite de novo.
+- [x] Stop cancela o timer (fake timers) e o tick em voo não emite depois do stop.
+- [x] Exceção no ledger é logada e o próximo tick é agendado mesmo assim.
+- [x] `snapshot()` antes do primeiro tick → `{type:'claude.usage', usage:null}`.
+- [x] Gate quick passa; ≥6 testes.
 
 **Tests**: unit · **Gate**: quick
 
@@ -203,14 +203,15 @@ C5, C10, C13 → C14 📱
 **Depends on**: C4
 **Reuses**: padrão `mediaBin`/`volume` em `createLiveServices`
 **Requirement**: CLU-04
+**Nota (execução)**: `PlatformControls.claudeProjects: string | null` (o caminho dos transcripts) no lugar de `claudeUsage: boolean`. Segue o padrão de `mediaBin` e permite injetar uma pasta temporária no teste de integração.
 
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Cliente `ws` real recebe `claude.usage` logo após `auth.ok` (servidor em porta 0, `HOME`/root fake com 1 JSONL de fixture).
-- [ ] Com `claudeUsage: false`, nenhuma mensagem `claude.usage` é enviada.
-- [ ] Testes existentes de `start` continuam passando.
-- [ ] Gate full passa.
+- [x] Cliente `ws` real recebe `claude.usage` logo após `auth.ok` (servidor em porta 0, `HOME`/root fake com 1 JSONL de fixture).
+- [x] Com `claudeUsage: false`, nenhuma mensagem `claude.usage` é enviada.
+- [x] Testes existentes de `start` continuam passando.
+- [x] Gate full passa.
 
 **Tests**: integration · **Gate**: full
 

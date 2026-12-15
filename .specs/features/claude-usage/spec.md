@@ -116,7 +116,7 @@ O agente Mac lê os logs locais do Claude Code para contar os tokens e consulta 
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| CLU-01 | P1: Tokens — leitura incremental dos JSONL a cada 5 min | In Tasks | Implementing |
+| CLU-01 | P1: Tokens — leitura incremental dos JSONL a cada 5 min | In Tasks | Done |
 | CLU-02 | P1: Tokens — soma sem cache_read + deduplicação | In Tasks | Done |
 | CLU-03 | P1: Tokens — janelas Hoje (meia-noite local) / Semana (fallback 7 dias) | In Tasks | Done |
 | CLU-04 | P1: Tokens — mensagem `claude.usage` (na mudança + após `auth.ok`) | In Tasks | Implementing |
