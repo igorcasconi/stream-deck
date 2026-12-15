@@ -34,8 +34,18 @@ describe('createClaudeUsageService', () => {
     vi.useRealTimers()
   })
 
-  it('reports nothing before the first read', () => {
+  // A replayed null would hide the card a restarted agent's client still shows dimmed
+  it('has nothing to replay before the first read', () => {
     const service = createClaudeUsageService({ onChange: vi.fn(), ledger: fakeLedger() })
+    expect(service.snapshot()).toBeNull()
+  })
+
+  it('replays a read that found no usage', async () => {
+    const ledger = fakeLedger()
+    ledger.items = []
+    const service = createClaudeUsageService({ onChange: vi.fn(), ledger })
+    service.start()
+    await flush()
     expect(service.snapshot()).toEqual({ type: 'claude.usage', usage: null })
   })
 
@@ -65,7 +75,7 @@ describe('createClaudeUsageService', () => {
     const service = createClaudeUsageService({ onChange: vi.fn(), ledger: fakeLedger() })
     const stop = service.start()
     await flush()
-    expect(service.snapshot().usage?.week.tokens).toBe(100)
+    expect(service.snapshot()?.usage?.week.tokens).toBe(100)
     stop()
   })
 

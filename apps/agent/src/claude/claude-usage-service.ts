@@ -16,13 +16,13 @@ export type ClaudeUsageServiceDeps = {
 export type ClaudeUsageService = {
   /** Reads now and every 5 min; returns the stop function (fits `createClientGate`). */
   start: () => () => void
-  /** Latest usage, for clients that join later. */
-  snapshot: () => ClaudeUsageMessage
+  /** Latest usage, for clients that join later; null before the first read. */
+  snapshot: () => ClaudeUsageMessage | null
 }
 
 const localMidnight = (now: number) => new Date(now).setHours(0, 0, 0, 0)
 
-const sameUsage = (a: ClaudeUsage | null, b: ClaudeUsage | null) =>
+const sameUsage = (a: ClaudeUsage | null | undefined, b: ClaudeUsage | null) =>
   JSON.stringify(a) === JSON.stringify(b)
 
 export const createClaudeUsageService = ({
@@ -32,8 +32,10 @@ export const createClaudeUsageService = ({
   now = Date.now,
   log = console.error,
 }: ClaudeUsageServiceDeps): ClaudeUsageService => {
-  // Kept across stop/start: a reconnecting client must not trigger a full re-read
-  let usage: ClaudeUsage | null = null
+  // Kept across stop/start: a reconnecting client must not trigger a full re-read.
+  // Undefined until the first read: replaying a null then would hide the card a client of a
+  // restarted agent still shows dimmed
+  let usage: ClaudeUsage | null | undefined
 
   const read = async () => {
     const time = now()
@@ -76,5 +78,8 @@ export const createClaudeUsageService = ({
     }
   }
 
-  return { start, snapshot: () => ({ type: 'claude.usage', usage }) }
+  return {
+    start,
+    snapshot: () => (usage === undefined ? null : { type: 'claude.usage', usage }),
+  }
 }

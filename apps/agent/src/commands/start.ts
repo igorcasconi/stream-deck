@@ -98,7 +98,8 @@ const createLiveServices = (
     const state = audio?.snapshot()
     if (state) send({ type: 'audio.state', state })
     if (media) send(media.snapshot())
-    if (claude) send(claude.snapshot())
+    const usage = claude?.snapshot()
+    if (usage) send(usage)
   }
 
   return {
