@@ -317,11 +317,11 @@ C5, C10, C13 → C14 📱
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Com o store populado: "Hoje" mostra `12%`/`340k` e "Semana" mostra `45%`/`1.2M`.
-- [ ] `tokens:null` → `—`; `percent:null` → anel com `—`.
-- [ ] Status `offline` → opacity 0.4 com os valores mantidos.
-- [ ] `claude:null` → nada é renderizado.
-- [ ] Gate quick passa; ≥5 testes.
+- [x] Com o store populado: "Hoje" mostra `12%`/`340k` e "Semana" mostra `45%`/`1.2M`.
+- [x] `tokens:null` → `—`; `percent:null` → anel com `—`.
+- [x] Status `offline` → opacity 0.4 com os valores mantidos.
+- [x] `claude:null` → nada é renderizado.
+- [x] Gate quick passa; ≥5 testes.
 
 **Tests**: component · **Gate**: quick
 
@@ -339,11 +339,11 @@ C5, C10, C13 → C14 📱
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Sem usage: só `MediaCard`, e o card Claude não aparece (query por label).
-- [ ] Com usage: os dois cards renderizam na mesma linha.
-- [ ] Testes existentes da home continuam passando.
+- [x] Sem usage: só `MediaCard`, e o card Claude não aparece (query por label).
+- [x] Com usage: os dois cards renderizam na mesma linha.
+- [x] Testes existentes da home continuam passando.
 - [ ] 📱 No aparelho: capa, título truncado e 3 controles do `MediaCard` cabem em 60% sem sobreposição; os dois cards ficam com a mesma altura.
-- [ ] Gate full passa.
+- [x] Gate full passa.
 
 **Tests**: component · **Gate**: full
 
