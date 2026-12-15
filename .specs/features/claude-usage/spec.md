@@ -120,7 +120,7 @@ O agente Mac lê os logs locais do Claude Code para contar os tokens e consulta 
 | CLU-02 | P1: Tokens — soma sem cache_read + deduplicação | In Tasks | Done |
 | CLU-03 | P1: Tokens — janelas Hoje (meia-noite local) / Semana (fallback 7 dias) | In Tasks | Done |
 | CLU-04 | P1: Tokens — mensagem `claude.usage` (na mudança + após `auth.ok`) | In Tasks | Done |
-| CLU-05 | P1: Tokens — layout 60/40 e card com dois mini-blocos + ícone | In Tasks | Implementing |
+| CLU-05 | P1: Tokens — layout 60/40 e card com dois mini-blocos + ícone | In Tasks | Done |
 | CLU-06 | P1: Tokens — formato abreviado | In Tasks | Done |
 | CLU-07 | P1: Tokens — "—" no valor faltante e esmaecido offline | In Tasks | Done |
 | CLU-08 | P1: % — consulta ao endpoint OAuth a cada 5 min, credencial no Keychain | In Tasks | In Tasks |

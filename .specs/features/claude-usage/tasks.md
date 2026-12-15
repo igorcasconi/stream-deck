@@ -342,7 +342,7 @@ C5, C10, C13 → C14 📱
 - [x] Sem usage: só `MediaCard`, e o card Claude não aparece (query por label).
 - [x] Com usage: os dois cards renderizam na mesma linha.
 - [x] Testes existentes da home continuam passando.
-- [ ] 📱 No aparelho: capa, título truncado e 3 controles do `MediaCard` cabem em 60% sem sobreposição; os dois cards ficam com a mesma altura.
+- [x] 📱 No aparelho: capa, título truncado e 3 controles do `MediaCard` cabem em 60% sem sobreposição; os dois cards ficam com a mesma altura.
 - [x] Gate full passa.
 
 **Tests**: component · **Gate**: full
