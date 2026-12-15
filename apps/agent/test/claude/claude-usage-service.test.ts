@@ -119,4 +119,20 @@ describe('createClaudeUsageService', () => {
     expect(onChange).toHaveBeenLastCalledWith({ type: 'claude.usage', usage: null })
     stop()
   })
+
+  it('adds the official weekly percentage when available', async () => {
+    const onChange = vi.fn()
+    const weekly = vi.fn(async () => ({
+      utilization: 40,
+      resetsAt: NOW + 86_400_000,
+      windowStartedAt: null,
+    }))
+    const stop = createClaudeUsageService({ onChange, ledger: fakeLedger(), weekly }).start()
+    await flush()
+    expect(onChange.mock.calls[0]?.[0].usage).toEqual({
+      today: { tokens: 100, percent: 40 },
+      week: { tokens: 100, percent: 40 },
+    })
+    stop()
+  })
 })

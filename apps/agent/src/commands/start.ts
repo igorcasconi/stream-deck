@@ -6,7 +6,9 @@ import { createCatalog } from '../apps/catalog'
 import { createLauncher } from '../apps/launcher'
 import type { StartCommand } from '../cli'
 import { createClaudeUsageService } from '../claude/claude-usage-service'
+import type { WeeklyUsage } from '../claude/compute-usage'
 import { createJsonlLedger } from '../claude/jsonl-ledger'
+import { createWeeklySource } from '../claude/weekly-source'
 import { createClientGate } from '../client-gate'
 import { loadOrCreateIdentity } from '../identity'
 import { createMediaWatcher } from '../media/media-watcher'
@@ -27,6 +29,8 @@ export const EXIT_PORT_IN_USE = 2
 export type StartDeps = {
   configDir?: string
   metricsSource?: MetricsSource
+  /** Official weekly Claude usage; defaults to the Keychain token + usage endpoint. */
+  claudeWeekly?: () => Promise<WeeklyUsage | null>
   platform?: NodeJS.Platform
   log?: (message: string) => void
   logError?: (message: string) => void
@@ -62,6 +66,7 @@ const createLiveServices = (
   { volume, mediaBin, claudeProjects }: PlatformControls,
   catalog: Catalog,
   metricsSource?: MetricsSource,
+  claudeWeekly?: () => Promise<WeeklyUsage | null>,
 ) => {
   const audio = volume
     ? createAudioMonitor(volume, (state) => broadcast({ type: 'audio.state', state }))
@@ -77,6 +82,7 @@ const createLiveServices = (
     ? createClaudeUsageService({
         onChange: broadcast,
         ledger: createJsonlLedger({ root: claudeProjects }),
+        weekly: claudeWeekly ?? createWeeklySource(),
       })
     : null
   const gates = [
@@ -132,6 +138,7 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
       controls,
       catalog,
       deps.metricsSource,
+      deps.claudeWeekly,
     )
     // Bind all interfaces; `host` is only the address advertised in the QR
     const server = await createServer({

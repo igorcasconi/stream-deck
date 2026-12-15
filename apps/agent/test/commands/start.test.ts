@@ -333,14 +333,22 @@ describe('runStart', () => {
 
     it('pushes the token usage to a client right after it authenticates', async () => {
       const claudeProjects = await fakeProjects()
-      const agent = launch({ controls: { volume: null, mediaBin: null, claudeProjects } })
+      const agent = launch({
+        controls: { volume: null, mediaBin: null, claudeProjects },
+        // Never the real Keychain / endpoint in tests
+        claudeWeekly: async () => ({
+          utilization: 9,
+          resetsAt: Date.now() + 86_400_000,
+          windowStartedAt: null,
+        }),
+      })
       const client = await authed(await agent.port())
       // The replay may carry `null` before the first read completes
       let message = await nextOfType(client, 'claude.usage')
       while (!message.usage) message = await nextOfType(client, 'claude.usage')
       expect(message.usage).toEqual({
-        today: { tokens: 31_435, percent: null },
-        week: { tokens: 31_435, percent: null },
+        today: { tokens: 31_435, percent: 9 },
+        week: { tokens: 31_435, percent: 9 },
       })
       agent.stop()
       await expect(agent.exit).resolves.toBe(0)
