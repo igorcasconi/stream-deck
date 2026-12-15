@@ -21,7 +21,7 @@ export type UsageInput = {
   dayStart: number
 }
 
-const weekStartOf = (weekly: WeeklyUsage | null, now: number) => {
+export const weekStartOf = (weekly: WeeklyUsage | null, now: number) => {
   if (!weekly) return now - WEEK_MS
   return weekly.windowStartedAt ?? weekly.resetsAt - WEEK_MS
 }
