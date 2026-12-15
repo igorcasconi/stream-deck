@@ -76,7 +76,8 @@ O agente Mac lê os logs locais do Claude Code para contar os tokens e consulta 
 3. WHEN o endpoint fornece `resets_at` THEN a janela da semana para tokens SHALL ser de `resets_at − 7 dias` até agora.
 4. WHEN há % semanal THEN "Hoje" SHALL exibir `% semanal × (tokens hoje ÷ tokens semana)`, ou 0% se os tokens da semana forem 0.
 5. WHEN as % são exibidas THEN o arco do anel SHALL ser preenchido proporcionalmente em `#d97757`, começando às 12h e no sentido horário.
-6. WHEN o endpoint falha (sem credencial, token expirado, sem rede, resposta fora do formato esperado) THEN agente SHALL enviar % = `null` e manter os tokens. Não SHALL derrubar o agente nem interromper as outras mensagens.
+6. WHEN o endpoint falha (sem credencial, token expirado, sem rede, resposta fora do formato esperado) THEN agente SHALL manter a última % válida até o `resets_at` dela (sem nenhuma, % = `null`) e manter os tokens. Não SHALL derrubar o agente nem interromper as outras mensagens.
+7. WHEN o agente reinicia com o token expirado THEN SHALL usar a última % válida salva em disco, até o `resets_at` dela. O arquivo guarda só números (utilização e janela), nunca o token.
 
 **Independent Test**: Com credencial válida, comparar a % de "Semana" no card com o `/usage` do Claude Code. Ela deve ser igual dentro de um ciclo de 5 min. Conferir a % de "Hoje" pela fórmula com os tokens exibidos.
 
@@ -130,8 +131,9 @@ O agente Mac lê os logs locais do Claude Code para contar os tokens e consulta 
 | CLU-12 | P1: % — falha do endpoint degrada para % `null` | In Tasks | Done |
 | CLU-13 | P1: Visibilidade — `null` sem fontes ou sem uso na semana | In Tasks | Done |
 | CLU-14 | P1: Visibilidade — `MediaCard` 100% quando `null` | In Tasks | Done |
+| CLU-15 | P1: % — última % válida persistida em disco (sobrevive a reinício com token expirado) | In Tasks | Implementing |
 
-**Coverage:** 14 total, 14 mapped to tasks, 0 unmapped
+**Coverage:** 15 total, 15 mapped to tasks, 0 unmapped
 
 ---
 

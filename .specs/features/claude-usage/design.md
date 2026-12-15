@@ -160,6 +160,14 @@ graph LR
 - Em `createLiveServices`, o serviço é criado só quando `platform === 'darwin'` (Windows deferido): `createClientGate(claude.start)`, e o `replay` envia `claude.snapshot()`.
 - Exige passar `platform` para `createLiveServices` (hoje recebe `controls`). Alternativa: um campo `claudeUsage?: boolean` em `PlatformControls`, decidido em `platformControls`. **Escolha:** o campo em `PlatformControls`. Segue o padrão `mediaBin`/`volume` (capacidade por plataforma) e não muda a assinatura.
 
+#### `weekly-store.ts` (adicionado na validação; ver context.md → Persistência da %)
+
+- **Purpose**: guardar a última `WeeklyUsage` válida entre reinícios do agente.
+- **Location**: `apps/agent/src/claude/weekly-store.ts`. Arquivo `claude-weekly.json` na pasta de config do agente (`identity.configDir`), com modo `0600`.
+- **Interfaces**: `createWeeklyStore(dir): WeeklyStore`, com `load(): Promise<WeeklyUsage | null>` (arquivo ausente ou inválido → `null`) e `save(usage): Promise<void>`.
+- **Conteúdo**: só `{ utilization, resetsAt, windowStartedAt }`. O token nunca é gravado.
+- **Uso**: `createWeeklySource({ store })` carrega na primeira chamada e salva a cada `ok`. O valor carregado segue a mesma regra do último valor bom (descartado após `resetsAt`).
+
 ### Shared — `packages/shared/src/`
 
 - `protocol.ts`:

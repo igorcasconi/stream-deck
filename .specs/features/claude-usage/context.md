@@ -80,6 +80,14 @@
 
 ---
 
+### Persistência da % (decidido na validação, 2026-12-15)
+
+- **Problema visto no aparelho:** o token do Keychain expira, e o Claude no app desktop não o renova (quem renova é o `claude` do terminal). Um agente reiniciado com o token expirado fica sem % até o próximo uso do CLI.
+- **Decisão:** salvar a última % válida (utilização, `resets_at`, início da janela) em disco, na pasta de config do agente, e usá-la até o `resets_at`. Nunca salvar o token.
+- **Rejeitado:** o agente renovar o token por conta própria, porque o refresh token é de uso único e isso desloga o Claude Code.
+
+---
+
 ## Agent's Discretion
 
 - Shape exato do payload `claude.usage` (campos nullable por fonte, `resetsAt` etc.), desde que suporte "—" por valor e `null` para esconder.

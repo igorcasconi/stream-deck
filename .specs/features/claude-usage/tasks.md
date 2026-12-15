@@ -62,6 +62,11 @@ C4 ──────────┘
 C5, C10, C13 → C14 📱
 ```
 
+### Phase 3b: Persistência da % (achado da C14) — **Est. tokens**: ~47k
+```
+C13 → C15 🔒 → C14 📱 (retomar)
+```
+
 ---
 
 ## Task Breakdown
@@ -450,6 +455,27 @@ C5, C10, C13 → C14 📱
 - [ ] Gate build passa.
 
 **Tests**: none (docs/manual) · **Gate**: build
+
+---
+
+### C15: Persistir a última % válida 🔒
+
+**What**: `weekly-store.ts` (load/save em JSON, só números, `0600`), ligado no `createWeeklySource` (carrega na 1ª chamada, salva a cada `ok`) e no `start.ts` (pasta de config do agente).
+**Where**: `apps/agent/src/claude/weekly-store.ts`, `apps/agent/src/claude/weekly-source.ts`, `apps/agent/src/commands/start.ts` (+ testes)
+**Depends on**: C13
+**Reuses**: `configDir` de `identity.ts`; padrão de diretório temporário de `identity.test.ts`
+**Requirement**: CLU-15
+
+**Tools**: MCP NONE · Skill NONE
+
+**Done when**:
+- [ ] `save` → `load` devolve o mesmo valor; arquivo com modo `0600` e só as 3 chaves.
+- [ ] Arquivo ausente ou inválido → `null`, sem lançar.
+- [ ] Source sem token usa o valor salvo; valor salvo com `resetsAt` passado → `null`.
+- [ ] `ok` salva o novo valor.
+- [ ] Gate full passa.
+
+**Tests**: unit · **Gate**: full
 
 ---
 

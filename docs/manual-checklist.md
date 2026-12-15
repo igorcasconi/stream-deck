@@ -65,15 +65,15 @@ Executar em aparelho Android 10+ real com o agente no PC. Marcar `[x]` e anotar 
 
 Conferência dos tokens: `python3 -I docs/spikes/claude-usage-sum.py [<início da janela ISO>]`. Ela soma como o agente: dedupe, sem `cache_read`.
 
-- [ ] Home com uso do Claude na semana → `MediaCard` 60% + card Claude 40%, mesma altura; capa, título e 3 controles cabem
+- [x] Home com uso do Claude na semana → `MediaCard` 60% + card Claude 40%, mesma altura; capa, título e 3 controles cabem
 - [ ] "Semana" % = `/usage` do Claude Code (dentro de 5 min)
 - [ ] "Hoje" % ≈ % semanal × tokens hoje ÷ tokens semana
-- [ ] Tokens Hoje/Semana batem com o script (± o que foi usado desde a última leitura do agente, ≤ 5 min)
+- [x] Tokens Hoje/Semana batem com o script (± o que foi usado desde a última leitura do agente, ≤ 5 min)
 - [ ] Wi-Fi do celular desligado → card esmaecido com os últimos valores
 - [ ] Token do Claude Code expirado (≥ 1h sem usar) → % mantida até o reset semanal
 - [ ] Mac sem uso na semana (ou `~/.claude/projects` vazio e sem login) → só `MediaCard`, em 100%
 - [ ] Agente via autostart (LaunchAgent) → a % aparece (Keychain acessível sob launchd, sem diálogo travado)
-- [ ] Log do agente não contém token: `grep -c sk-ant ~/Library/Logs/stream-deck-agent.log` = 0
+- [x] Log do agente não contém token: `grep -c sk-ant ~/Library/Logs/stream-deck-agent.log` = 0
 
 ## Resultado
 
