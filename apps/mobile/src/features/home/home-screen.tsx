@@ -1,6 +1,8 @@
 import { View } from 'react-native'
+import { ClaudeUsageCard } from '@/features/claude-usage/claude-usage-card'
 import {
   useAudioState,
+  useClaudeUsage,
   useConnectionStatus,
   useMetricsHistory,
 } from '@/features/connection/use-connection'
@@ -74,6 +76,24 @@ function MuteControls({ profileId }: { profileId: ProfileId }) {
   )
 }
 
+// 60/40 with the claude usage card; the player takes the whole row without it
+function PlayerRow({ profileId }: { profileId: ProfileId }) {
+  const hasClaudeUsage = useClaudeUsage(profileId) !== null
+
+  return (
+    <View className="flex-row gap-4">
+      <View testID="media-slot" className="flex-[3]">
+        <MediaCard profileId={profileId} />
+      </View>
+      {hasClaudeUsage ? (
+        <View testID="claude-slot" className="flex-[2]">
+          <ClaudeUsageCard profileId={profileId} />
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
 export function HomeScreen({ profileId }: { profileId: ProfileId }) {
   return (
     <View style={{ paddingBottom: TAB_BAR_SPACE }} className="flex-1 gap-4 bg-neutral-950 p-4">
@@ -81,7 +101,7 @@ export function HomeScreen({ profileId }: { profileId: ProfileId }) {
         <MetricCharts profileId={profileId} />
         <MuteControls profileId={profileId} />
       </View>
-      <MediaCard profileId={profileId} />
+      <PlayerRow profileId={profileId} />
     </View>
   )
 }

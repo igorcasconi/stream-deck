@@ -5,8 +5,13 @@ import type { Catalog } from '../apps/catalog'
 import { createCatalog } from '../apps/catalog'
 import { createLauncher } from '../apps/launcher'
 import type { StartCommand } from '../cli'
+import { createClaudeUsageService } from '../claude/claude-usage-service'
+import type { WeeklyUsage } from '../claude/compute-usage'
+import { createJsonlLedger } from '../claude/jsonl-ledger'
+import { createWeeklySource } from '../claude/weekly-source'
+import { createWeeklyStore } from '../claude/weekly-store'
 import { createClientGate } from '../client-gate'
-import { loadOrCreateIdentity } from '../identity'
+import { defaultConfigDir, loadOrCreateIdentity } from '../identity'
 import { createMediaWatcher } from '../media/media-watcher'
 import { startSampling, type MetricsSource } from '../metrics'
 import { pairingPayload, renderPairingQr, resolveHost } from '../pairing'
@@ -25,6 +30,8 @@ export const EXIT_PORT_IN_USE = 2
 export type StartDeps = {
   configDir?: string
   metricsSource?: MetricsSource
+  /** Official weekly Claude usage; defaults to the Keychain token + usage endpoint. */
+  claudeWeekly?: () => Promise<WeeklyUsage | null>
   platform?: NodeJS.Platform
   log?: (message: string) => void
   logError?: (message: string) => void
@@ -57,9 +64,10 @@ const waitForSignal = (): Promise<void> =>
 // client that joins later gets the latest state replayed to it alone (it missed the broadcast).
 const createLiveServices = (
   broadcast: (message: AgentMessage) => void,
-  { volume, mediaBin }: PlatformControls,
+  { volume, mediaBin, claudeProjects }: PlatformControls,
   catalog: Catalog,
-  metricsSource?: MetricsSource,
+  metricsSource: MetricsSource | undefined,
+  claudeWeekly: () => Promise<WeeklyUsage | null>,
 ) => {
   const audio = volume
     ? createAudioMonitor(volume, (state) => broadcast({ type: 'audio.state', state }))
@@ -71,17 +79,27 @@ const createLiveServices = (
         onChange: broadcast,
       })
     : null
+  const claude = claudeProjects
+    ? createClaudeUsageService({
+        onChange: broadcast,
+        ledger: createJsonlLedger({ root: claudeProjects }),
+        weekly: claudeWeekly,
+      })
+    : null
   const gates = [
     createClientGate(() =>
       startSampling((data) => broadcast({ type: 'metrics', data }), metricsSource),
     ),
     ...(audio ? [createClientGate(audio.start)] : []),
     ...(media ? [createClientGate(media.start)] : []),
+    ...(claude ? [createClientGate(claude.start)] : []),
   ]
   const replay = (send: (message: AgentMessage) => void) => {
     const state = audio?.snapshot()
     if (state) send({ type: 'audio.state', state })
     if (media) send(media.snapshot())
+    const usage = claude?.snapshot()
+    if (usage) send(usage)
   }
 
   return {
@@ -122,6 +140,8 @@ export const runStart = async (command: StartCommand, deps: StartDeps = {}): Pro
       controls,
       catalog,
       deps.metricsSource,
+      deps.claudeWeekly ??
+        createWeeklySource({ store: createWeeklyStore(deps.configDir ?? defaultConfigDir()) }),
     )
     // Bind all interfaces; `host` is only the address advertised in the QR
     const server = await createServer({

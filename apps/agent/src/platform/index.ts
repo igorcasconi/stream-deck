@@ -1,3 +1,5 @@
+import { homedir } from 'node:os'
+import path from 'node:path'
 import type { AppEntry } from '@stream-deck/shared'
 import type { VolumeApi } from '../audio/volume-api'
 import { resolveMediaControl } from '../media/media-control-bin'
@@ -40,10 +42,16 @@ export type PlatformControls = {
   volume: VolumeApi | null
   /** `media-control` path (Homebrew), or null when not installed / not macOS. */
   mediaBin: string | null
+  /** Claude Code transcripts folder, or null where usage is not shown (Windows: deferred). */
+  claudeProjects: string | null
 }
 
 // Windows volume/media control is deferred: handlers answer `error` meanwhile
 export const platformControls = async (platform: NodeJS.Platform): Promise<PlatformControls> => {
-  if (platform !== 'darwin') return { volume: null, mediaBin: null }
-  return { volume: createMacVolume(), mediaBin: await resolveMediaControl() }
+  if (platform !== 'darwin') return { volume: null, mediaBin: null, claudeProjects: null }
+  return {
+    volume: createMacVolume(),
+    mediaBin: await resolveMediaControl(),
+    claudeProjects: path.join(homedir(), '.claude', 'projects'),
+  }
 }

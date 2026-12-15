@@ -107,3 +107,24 @@ describe('HomeScreen mute buttons', () => {
     expect(speaker()).toBeDisabled()
   })
 })
+
+describe('HomeScreen player row', () => {
+  const claudeCard = () => screen.queryByTestId('claude-usage-card')
+
+  it('gives the player the whole row without claude usage', async () => {
+    await render(<HomeScreen profileId="a" />)
+    expect(claudeCard()).toBeNull()
+    expect(screen.getByTestId('media-slot').props.className).toContain('flex-[3]')
+  })
+
+  it('shows the claude usage card next to the player', async () => {
+    useConnectionStore.getState().setClaude('a', {
+      today: { tokens: 340_000, percent: 12 },
+      week: { tokens: 1_200_000, percent: 45 },
+    })
+    await render(<HomeScreen profileId="a" />)
+    expect(claudeCard()).toBeTruthy()
+    expect(screen.getByText('Nada tocando')).toBeTruthy()
+    expect(screen.getByTestId('claude-slot').props.className).toContain('flex-[2]')
+  })
+})

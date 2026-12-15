@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer as createNetServer, type Server as NetServer } from 'node:net'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -84,7 +84,7 @@ describe('runStart', () => {
         logError: (message) => errors.push(message),
         waitForShutdown: () => shutdown.promise,
         // No real osascript in tests; audio tests pass a fake volume
-        controls: { volume: null, mediaBin: null },
+        controls: { volume: null, mediaBin: null, claudeProjects: null },
         ...overrides,
       },
     )
@@ -168,7 +168,9 @@ describe('runStart', () => {
     }
 
     it('pushes the audio state to a client right after it authenticates', async () => {
-      const agent = launch({ controls: { volume: fakeVolume(), mediaBin: null } })
+      const agent = launch({
+        controls: { volume: fakeVolume(), mediaBin: null, claudeProjects: null },
+      })
       const client = await authed(await agent.port())
       expect(await nextOfType(client, 'audio.state')).toEqual({
         type: 'audio.state',
@@ -179,7 +181,9 @@ describe('runStart', () => {
     })
 
     it('replays the current state to a client that joins later', async () => {
-      const agent = launch({ controls: { volume: fakeVolume(), mediaBin: null } })
+      const agent = launch({
+        controls: { volume: fakeVolume(), mediaBin: null, claudeProjects: null },
+      })
       const port = await agent.port()
       await nextOfType(await authed(port), 'audio.state')
       const late = await authed(port)
@@ -189,7 +193,9 @@ describe('runStart', () => {
     })
 
     it('answers audio.mute with the new state and broadcasts it', async () => {
-      const agent = launch({ controls: { volume: fakeVolume(), mediaBin: null } })
+      const agent = launch({
+        controls: { volume: fakeVolume(), mediaBin: null, claudeProjects: null },
+      })
       const client = await authed(await agent.port())
       await nextOfType(client, 'audio.state')
       client.send({ type: 'audio.mute', reqId: 'r1', target: 'input', muted: true })
@@ -254,7 +260,10 @@ describe('runStart', () => {
     }
 
     it('pushes now playing with the app name and artwork, and runs commands', async () => {
-      const agent = launch({ apps, controls: { volume: null, mediaBin: await fakeMediaControl() } })
+      const agent = launch({
+        apps,
+        controls: { volume: null, mediaBin: await fakeMediaControl(), claudeProjects: null },
+      })
       const client = await authed(await agent.port())
 
       const state = await vi.waitFor(
@@ -285,6 +294,76 @@ describe('runStart', () => {
       const client = await authed(await agent.port())
       client.send({ type: 'media.command', reqId: 'r1', command: 'toggle' })
       expect(await nextOfType(client, 'error')).toMatchObject({ reqId: 'r1' })
+      agent.stop()
+      await expect(agent.exit).resolves.toBe(0)
+    })
+  })
+
+  describe('claude usage', () => {
+    const authed = async (port: number) => {
+      const client = await connect(port)
+      clients.push(client)
+      const { token } = await loadOrCreateIdentity({ dir })
+      client.auth(token)
+      expect((await client.next()).type).toBe('auth.ok')
+      return client
+    }
+
+    // One Claude Code transcript line from a minute ago
+    const fakeProjects = async () => {
+      const projects = path.join(dir, 'claude-projects')
+      await mkdir(path.join(projects, '-Users-me-app'), { recursive: true })
+      const line = JSON.stringify({
+        type: 'assistant',
+        requestId: 'req_1',
+        timestamp: new Date(Date.now() - 60_000).toISOString(),
+        message: {
+          id: 'msg_1',
+          usage: {
+            input_tokens: 2,
+            output_tokens: 333,
+            cache_creation_input_tokens: 31_100,
+            cache_read_input_tokens: 41_521,
+          },
+        },
+      })
+      await writeFile(path.join(projects, '-Users-me-app', 'session.jsonl'), `${line}\n`)
+      return projects
+    }
+
+    it('pushes the token usage to a client right after it authenticates', async () => {
+      const claudeProjects = await fakeProjects()
+      const agent = launch({
+        controls: { volume: null, mediaBin: null, claudeProjects },
+        // Never the real Keychain / endpoint in tests
+        claudeWeekly: async () => ({
+          utilization: 9,
+          resetsAt: Date.now() + 86_400_000,
+          windowStartedAt: null,
+        }),
+      })
+      const client = await authed(await agent.port())
+      // The replay may carry `null` before the first read completes
+      let message = await nextOfType(client, 'claude.usage')
+      while (!message.usage) message = await nextOfType(client, 'claude.usage')
+      expect(message.usage).toEqual({
+        today: { tokens: 31_435, percent: 9 },
+        week: { tokens: 31_435, percent: 9 },
+      })
+      agent.stop()
+      await expect(agent.exit).resolves.toBe(0)
+    })
+
+    it('sends no usage where it is not supported', async () => {
+      const agent = launch()
+      const client = await authed(await agent.port())
+      const types: string[] = []
+      for (;;) {
+        const message = await client.next()
+        if (message.type === 'metrics') break
+        types.push(message.type)
+      }
+      expect(types).not.toContain('claude.usage')
       agent.stop()
       await expect(agent.exit).resolves.toBe(0)
     })

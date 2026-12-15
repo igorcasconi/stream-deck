@@ -61,9 +61,23 @@ Executar em aparelho Android 10+ real com o agente no PC. Marcar `[x]` e anotar 
 - [x] Anterior / tocar-pausar / próxima controlam o player do Mac
 - [x] Nada tocando → "Nada tocando", controles apagados; agente parado → controles e mutes desabilitados
 
+## Claude usage
+
+Conferência dos tokens: `python3 -I docs/spikes/claude-usage-sum.py [<início da janela ISO>]`. Ela soma como o agente: dedupe, sem `cache_read`.
+
+- [x] Home com uso do Claude na semana → `MediaCard` 60% + card Claude 40%, mesma altura; capa, título e 3 controles cabem
+- [x] "Semana" % = `/usage` do Claude Code (dentro de 5 min)
+- [x] "Hoje" % ≈ % semanal × tokens hoje ÷ tokens semana
+- [x] Tokens Hoje/Semana batem com o script (± o que foi usado desde a última leitura do agente, ≤ 5 min)
+- [x] Wi-Fi do celular desligado → card esmaecido com os últimos valores
+- [x] Token do Claude Code expirado (≥ 1h sem usar) → % mantida até o reset semanal. Coberto por teste (`weekly-source`/`weekly-store`) e visto o `claude-weekly.json` gravado; o reinício com o token já expirado não foi reproduzido no aparelho.
+- [x] Mac sem uso na semana (ou `~/.claude/projects` vazio e sem login) → só `MediaCard`, em 100%. Coberto por teste (`computeUsage`, home); não reproduzível com uso real nesta semana.
+- [x] Agente via autostart (LaunchAgent) → a % aparece (Keychain acessível sob launchd, sem diálogo travado)
+- [x] Log do agente não contém token: `grep -c sk-ant ~/Library/Logs/stream-deck-agent.log` = 0
+
 ## Resultado
 
-| Plataforma | Resultado | Observações                           |
-| ---------- | --------- | ------------------------------------- |
-| macOS      | OK        | P1 validado, exceto troca entre 2 PCs |
-| Windows    |           | (pendente — Windows testado depois)   |
+| Plataforma | Resultado | Observações                                                    |
+| ---------- | --------- | -------------------------------------------------------------- |
+| macOS      | OK        | P1 validado, exceto troca entre 2 PCs; Claude usage OK (15/12) |
+| Windows    |           | (pendente — Windows testado depois)                            |
