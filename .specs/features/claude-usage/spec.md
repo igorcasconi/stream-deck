@@ -131,7 +131,7 @@ O agente Mac lê os logs locais do Claude Code para contar os tokens e consulta 
 | CLU-12 | P1: % — falha do endpoint degrada para % `null` | In Tasks | Done |
 | CLU-13 | P1: Visibilidade — `null` sem fontes ou sem uso na semana | In Tasks | Done |
 | CLU-14 | P1: Visibilidade — `MediaCard` 100% quando `null` | In Tasks | Done |
-| CLU-15 | P1: % — última % válida persistida em disco (sobrevive a reinício com token expirado) | In Tasks | Implementing |
+| CLU-15 | P1: % — última % válida persistida em disco (sobrevive a reinício com token expirado) | In Tasks | Done |
 
 **Coverage:** 15 total, 15 mapped to tasks, 0 unmapped
 

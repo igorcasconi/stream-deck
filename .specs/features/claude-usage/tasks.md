@@ -469,11 +469,11 @@ C13 → C15 🔒 → C14 📱 (retomar)
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] `save` → `load` devolve o mesmo valor; arquivo com modo `0600` e só as 3 chaves.
-- [ ] Arquivo ausente ou inválido → `null`, sem lançar.
-- [ ] Source sem token usa o valor salvo; valor salvo com `resetsAt` passado → `null`.
-- [ ] `ok` salva o novo valor.
-- [ ] Gate full passa.
+- [x] `save` → `load` devolve o mesmo valor; arquivo com modo `0600` e só as 3 chaves.
+- [x] Arquivo ausente ou inválido → `null`, sem lançar.
+- [x] Source sem token usa o valor salvo; valor salvo com `resetsAt` passado → `null`.
+- [x] `ok` salva o novo valor.
+- [x] Gate full passa.
 
 **Tests**: unit · **Gate**: full
 
