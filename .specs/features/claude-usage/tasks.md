@@ -229,13 +229,14 @@ C5, C10, C13 → C14 📱
 **Depends on**: C1
 **Reuses**: `patch`, padrão `setMedia`/`useMediaState`, `fake-web-socket.ts`
 **Requirement**: CLU-04, CLU-07
+**Nota (execução)**: os 3 comportamentos (store, `null` e `reset` preservando o valor) ficaram em 1 teste de fluxo no `connection-manager.test.ts`.
 
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Mensagem `claude.usage` no fake WS → `store.claude` atualizado; `usage:null` → `null`.
-- [ ] `reset(id)` mantém `claude` e zera `metrics`/`audio`/`media` como antes.
-- [ ] Gate quick (`-w apps/mobile`) passa; ≥3 testes novos.
+- [x] Mensagem `claude.usage` no fake WS → `store.claude` atualizado; `usage:null` → `null`.
+- [x] `reset(id)` mantém `claude` e zera `metrics`/`audio`/`media` como antes.
+- [x] Gate quick (`-w apps/mobile`) passa; ≥3 testes novos.
 
 **Tests**: unit · **Gate**: quick
 
@@ -253,7 +254,7 @@ C5, C10, C13 → C14 📱
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Casos:
+- [x] Casos:
 
   | Entrada | Saída |
   | --- | --- |
@@ -270,8 +271,8 @@ C5, C10, C13 → C14 📱
   | `1_200_000` | `1.2M` |
   | `2_500_000_000` | `2.5B` |
 
-- [ ] Ponto decimal independente do locale.
-- [ ] Gate quick passa; ≥12 casos.
+- [x] Ponto decimal independente do locale.
+- [x] Gate quick passa; ≥12 casos.
 
 **Tests**: unit · **Gate**: quick
 
@@ -285,15 +286,20 @@ C5, C10, C13 → C14 📱
 **Depends on**: None
 **Reuses**: `react-native-svg` (como em `area-chart.tsx`), `formatPercent`
 **Requirement**: CLU-11, CLU-07
+**Nota (execução)**:
+- O teste mocka `react-native-svg` como `View`, porque o host recebe o `transform` e as cores já processados.
+- Sem arco em 0%: o cap arredondado desenharia um ponto.
+- Ícone: starburst de 10 raios gerado por código, não é o path oficial da marca.
+- Cor em `colors.ts`.
 
 **Tools**: MCP NONE · Skill `search` (`react-native-svg` `Circle`/`strokeDashoffset`/`rotation`)
 
 **Done when**:
-- [ ] `percent=45` → texto `45%` e `strokeDashoffset = C × 0.55`.
-- [ ] `percent=130` → texto `130%` e offset `0`.
-- [ ] `percent=null` → texto `—`, sem arco (só o trilho).
-- [ ] Ícone renderiza com `fill="#d97757"` e fica oculto para acessibilidade.
-- [ ] Gate quick passa; ≥4 testes.
+- [x] `percent=45` → texto `45%` e `strokeDashoffset = C × 0.55`.
+- [x] `percent=130` → texto `130%` e offset `0`.
+- [x] `percent=null` → texto `—`, sem arco (só o trilho).
+- [x] Ícone renderiza com `fill="#d97757"` e fica oculto para acessibilidade.
+- [x] Gate quick passa; ≥4 testes.
 
 **Tests**: component · **Gate**: quick
 
