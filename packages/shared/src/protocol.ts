@@ -44,6 +44,14 @@ export const mediaStateSchema = z.object({
 
 export const artworkSchema = z.object({ mime: nonEmpty, data: nonEmpty })
 
+// `null` = no value from that source (shown as "—")
+export const usagePeriodSchema = z.object({
+  tokens: z.number().int().min(0).nullable(),
+  percent: z.number().min(0).nullable(),
+})
+
+export const claudeUsageSchema = z.object({ today: usagePeriodSchema, week: usagePeriodSchema })
+
 export const mediaCommandSchema = z.enum(['toggle', 'next', 'previous'])
 
 export const clientMessageSchema = z.discriminatedUnion('type', [
@@ -85,6 +93,8 @@ export const agentMessageSchema = z.union([
     artwork: artworkSchema.nullable().optional(),
   }),
   z.object({ type: z.literal('media.command.result'), reqId: nonEmpty, ok: z.literal(true) }),
+  // null = hide the card (no source available, or no usage this week)
+  z.object({ type: z.literal('claude.usage'), usage: claudeUsageSchema.nullable() }),
   z.object({ type: z.literal('error'), reqId: nonEmpty.optional(), message: z.string() }),
 ])
 
@@ -96,6 +106,8 @@ export type AudioState = z.infer<typeof audioStateSchema>
 export type AudioTarget = z.infer<typeof audioTargetSchema>
 export type MediaState = z.infer<typeof mediaStateSchema>
 export type Artwork = z.infer<typeof artworkSchema>
+export type UsagePeriod = z.infer<typeof usagePeriodSchema>
+export type ClaudeUsage = z.infer<typeof claudeUsageSchema>
 export type MediaCommand = z.infer<typeof mediaCommandSchema>
 export type ClientMessage = z.infer<typeof clientMessageSchema>
 export type AgentMessage = z.infer<typeof agentMessageSchema>

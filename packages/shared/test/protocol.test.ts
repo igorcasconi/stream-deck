@@ -156,4 +156,44 @@ describe('parseAgentMessage', () => {
       ).toBeNull()
     })
   })
+
+  describe('claude.usage', () => {
+    const usage = {
+      today: { tokens: 340_000, percent: 12.4 },
+      week: { tokens: 1_200_000, percent: 45 },
+    }
+
+    it('accepts a full payload, a hidden card (null) and missing values per period', () => {
+      const msgs = [
+        { type: 'claude.usage', usage },
+        { type: 'claude.usage', usage: null },
+        {
+          type: 'claude.usage',
+          usage: { today: { tokens: 0, percent: null }, week: { tokens: null, percent: 9 } },
+        },
+      ]
+      msgs.forEach((msg) => expect(parseAgentMessage(json(msg))).toEqual(msg))
+    })
+
+    it('accepts a percentage above 100', () => {
+      const msg = { type: 'claude.usage', usage: { ...usage, week: { tokens: 1, percent: 130 } } }
+      expect(parseAgentMessage(json(msg))).toEqual(msg)
+    })
+
+    it('rejects negative or fractional tokens', () => {
+      const negative = { ...usage, today: { tokens: -1, percent: 1 } }
+      const fractional = { ...usage, today: { tokens: 1.5, percent: 1 } }
+      expect(parseAgentMessage(json({ type: 'claude.usage', usage: negative }))).toBeNull()
+      expect(parseAgentMessage(json({ type: 'claude.usage', usage: fractional }))).toBeNull()
+    })
+
+    it('rejects a negative percentage', () => {
+      const msg = { type: 'claude.usage', usage: { ...usage, week: { tokens: 1, percent: -1 } } }
+      expect(parseAgentMessage(json(msg))).toBeNull()
+    })
+
+    it('rejects a message without usage', () => {
+      expect(parseAgentMessage(json({ type: 'claude.usage' }))).toBeNull()
+    })
+  })
 })
