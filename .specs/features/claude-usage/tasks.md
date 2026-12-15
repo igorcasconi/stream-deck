@@ -357,14 +357,15 @@ C5, C10, C13 → C14 📱
 **Depends on**: None
 **Reuses**: padrão `execFile` injetável de `platform/mac/*`
 **Requirement**: CLU-08
+**Nota (execução)**: usa `/usr/bin/security` com caminho absoluto, porque o LaunchAgent roda com PATH mínimo. Os erros são descartados inteiros, já que o texto pode citar o segredo.
 
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] Args exatos: `['find-generic-password', '-s', 'Claude Code-credentials', '-w']`, sem shell.
-- [ ] Token válido retornado; expirado → `null`; JSON inválido → `null`; erro do `execFile` → `null`.
-- [ ] Nenhum `log` recebe o token ou o stdout (spy em `log`).
-- [ ] Gate quick passa; ≥5 testes.
+- [x] Args exatos: `['find-generic-password', '-s', 'Claude Code-credentials', '-w']`, sem shell.
+- [x] Token válido retornado; expirado → `null`; JSON inválido → `null`; erro do `execFile` → `null`.
+- [x] Nenhum `log` recebe o token ou o stdout (spy em `log`).
+- [x] Gate quick passa; ≥5 testes.
 
 **Tests**: unit · **Gate**: quick
 
@@ -378,17 +379,20 @@ C5, C10, C13 → C14 📱
 **Depends on**: None
 **Reuses**: zod (já é dependência via shared)
 **Requirement**: CLU-08, CLU-12
+**Nota (execução)**:
+- Sem `zod`, que não é dependência direta do agente: o parser usa type guards, como `stream-state.ts`.
+- `timeoutMs` é injetável, para provar o abort no teste.
 
 **Tools**: MCP NONE · Skill `search` (Node `fetch` + `AbortSignal.timeout`)
 
 **Done when**:
-- [ ] Fixture com a shape real do spike (incluindo campos extras e codinomes `null`) vira `{utilization: 9, resetsAt, windowStartedAt}`.
-- [ ] `resets_at` com microssegundos é parseado corretamente.
-- [ ] Sem `seven_day_breakdown` → `windowStartedAt: null`.
-- [ ] 429 → `rate_limited`; 401/500/timeout/shape inválido → `failed`.
-- [ ] URL e headers exatos verificados no fake `fetch`.
-- [ ] O token não aparece em erro nem em log.
-- [ ] Gate quick passa; ≥8 testes.
+- [x] Fixture com a shape real do spike (incluindo campos extras e codinomes `null`) vira `{utilization: 9, resetsAt, windowStartedAt}`.
+- [x] `resets_at` com microssegundos é parseado corretamente.
+- [x] Sem `seven_day_breakdown` → `windowStartedAt: null`.
+- [x] 429 → `rate_limited`; 401/500/timeout/shape inválido → `failed`.
+- [x] URL e headers exatos verificados no fake `fetch`.
+- [x] O token não aparece em erro nem em log.
+- [x] Gate quick passa; ≥8 testes.
 
 **Tests**: unit · **Gate**: quick
 
@@ -406,16 +410,21 @@ C5, C10, C13 → C14 📱
 **Depends on**: C4, C11, C12
 **Reuses**: deps injetáveis de C11/C12
 **Requirement**: CLU-08, CLU-09, CLU-10, CLU-12
+**Nota (execução)**:
+- A lógica (último valor bom, backoff e UA) foi para um módulo próprio, `weekly-source.ts` (SRP). O serviço mantém o default `null` e o `start.ts` injeta `createWeeklySource()`.
+- `StartDeps.claudeWeekly` permite que o teste de integração não toque no Keychain real.
+- O UA é resolvido uma vez por fonte, não por start.
+- Foram 7 testes no `weekly-source` e 1 no serviço.
 
 **Tools**: MCP NONE · Skill NONE
 
 **Done when**:
-- [ ] `ok` → % no payload; falha seguinte mantém a % anterior.
-- [ ] Depois de `resetsAt` sem novo `ok`, a % vira `null`.
-- [ ] Sequência de 429 → próximos fetches em +5/+10/+20/+30/+30 min (fake timers); `ok` volta ao ciclo de 5 min.
-- [ ] Token `null` → `fetch` não é chamado.
-- [ ] UA `claude-code/<versão>` vem do `execFile('claude',['--version'])` fake; a falha usa o fallback.
-- [ ] Gate full passa; ≥7 testes novos.
+- [x] `ok` → % no payload; falha seguinte mantém a % anterior.
+- [x] Depois de `resetsAt` sem novo `ok`, a % vira `null`.
+- [x] Sequência de 429 → próximos fetches em +5/+10/+20/+30/+30 min (fake timers); `ok` volta ao ciclo de 5 min.
+- [x] Token `null` → `fetch` não é chamado.
+- [x] UA `claude-code/<versão>` vem do `execFile('claude',['--version'])` fake; a falha usa o fallback.
+- [x] Gate full passa; ≥7 testes novos.
 
 **Tests**: unit · **Gate**: full
 
