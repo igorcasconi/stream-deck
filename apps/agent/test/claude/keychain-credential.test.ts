@@ -17,12 +17,11 @@ describe('readClaudeToken', () => {
   it('reads the Claude Code credential with security, without a shell', async () => {
     const execFile = keychain(secret({ accessToken: TOKEN, expiresAt: NOW + 60_000 }))
     await expect(readClaudeToken({ execFile, now: () => NOW })).resolves.toBe(TOKEN)
-    expect(execFile).toHaveBeenCalledWith('/usr/bin/security', [
-      'find-generic-password',
-      '-s',
-      'Claude Code-credentials',
-      '-w',
-    ])
+    expect(execFile).toHaveBeenCalledWith(
+      '/usr/bin/security',
+      ['find-generic-password', '-s', 'Claude Code-credentials', '-w'],
+      { timeout: 5_000 },
+    )
   })
 
   it('returns null for an expired token (Claude Code refreshes it, never the agent)', async () => {

@@ -2,7 +2,7 @@ import { execFile as execFileCb } from 'node:child_process'
 import { promisify } from 'node:util'
 import { CLAUDE_USAGE_INTERVAL_MS } from '@stream-deck/shared'
 import type { WeeklyUsage } from './compute-usage'
-import { readClaudeToken } from './keychain-credential'
+import { readClaudeToken, SUBPROCESS_TIMEOUT_MS, type ExecFile } from './keychain-credential'
 import { fetchWeeklyUsage, type FetchUsageDeps, type WeeklyUsageResult } from './oauth-usage'
 import type { WeeklyStore } from './weekly-store'
 
@@ -10,10 +10,10 @@ import type { WeeklyStore } from './weekly-store'
 export const FALLBACK_CLAUDE_CODE_VERSION = '2.1.333'
 const MAX_BACKOFF_MS = 30 * 60_000
 
-const execFile = promisify(execFileCb)
-
-const installedClaudeVersion = async () => {
-  const { stdout } = await execFile('claude', ['--version'])
+export const installedClaudeVersion = async ({
+  execFile = promisify(execFileCb),
+}: { execFile?: ExecFile } = {}) => {
+  const { stdout } = await execFile('claude', ['--version'], { timeout: SUBPROCESS_TIMEOUT_MS })
   // "2.1.333 (Claude Code)"
   const version = stdout.trim().split(/\s+/)[0]
   if (!version) throw new Error('empty claude --version')
@@ -40,7 +40,7 @@ const MEMORY_ONLY: WeeklyStore = { load: async () => null, save: async () => {} 
 export const createWeeklySource = ({
   readToken = () => readClaudeToken(),
   fetchUsage = fetchWeeklyUsage,
-  claudeVersion = installedClaudeVersion,
+  claudeVersion = () => installedClaudeVersion(),
   now = Date.now,
   log = console.error,
   store = MEMORY_ONLY,

@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { WeeklyUsage } from '../../src/claude/compute-usage'
 import type { WeeklyUsageResult } from '../../src/claude/oauth-usage'
-import { FALLBACK_CLAUDE_CODE_VERSION, createWeeklySource } from '../../src/claude/weekly-source'
+import {
+  FALLBACK_CLAUDE_CODE_VERSION,
+  createWeeklySource,
+  installedClaudeVersion,
+} from '../../src/claude/weekly-source'
 
 const MIN = 60_000
 const T0 = Date.parse('2026-12-15T20:00:00Z')
@@ -151,5 +155,18 @@ describe('createWeeklySource', () => {
       store.save.mockRejectedValueOnce(new Error('ENOSPC'))
       await expect(source(store, 'tok')()).resolves.toEqual(usage(12))
     })
+  })
+})
+
+describe('installedClaudeVersion', () => {
+  it('reads the version from claude --version, with a timeout', async () => {
+    const execFile = vi.fn(async () => ({ stdout: '2.1.400 (Claude Code)\n' }))
+    await expect(installedClaudeVersion({ execFile })).resolves.toBe('2.1.400')
+    expect(execFile).toHaveBeenCalledWith('claude', ['--version'], { timeout: 5_000 })
+  })
+
+  it('fails on empty output, so the source falls back', async () => {
+    const execFile = vi.fn(async () => ({ stdout: '  ' }))
+    await expect(installedClaudeVersion({ execFile })).rejects.toThrow('empty claude --version')
   })
 })

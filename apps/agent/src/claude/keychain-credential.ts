@@ -4,9 +4,17 @@ import { promisify } from 'node:util'
 // Absolute path: the LaunchAgent runs with a minimal PATH
 const SECURITY = '/usr/bin/security'
 const SECURITY_ARGS = ['find-generic-password', '-s', 'Claude Code-credentials', '-w']
+/** A Keychain access prompt or a stuck CLI must not hang the usage service forever. */
+export const SUBPROCESS_TIMEOUT_MS = 5_000
+
+export type ExecFile = (
+  file: string,
+  args: readonly string[],
+  options: { timeout: number },
+) => Promise<{ stdout: string }>
 
 export type CredentialDeps = {
-  execFile?: (file: string, args: readonly string[]) => Promise<{ stdout: string }>
+  execFile?: ExecFile
   now?: () => number
 }
 
@@ -31,7 +39,7 @@ export const readClaudeToken = async ({
   execFile = promisify(execFileCb),
   now = Date.now,
 }: CredentialDeps = {}): Promise<string | null> => {
-  const stdout = await execFile(SECURITY, SECURITY_ARGS).then(
+  const stdout = await execFile(SECURITY, SECURITY_ARGS, { timeout: SUBPROCESS_TIMEOUT_MS }).then(
     (result) => result.stdout,
     () => null,
   )
