@@ -74,6 +74,19 @@ describe('computeUsage', () => {
     expect(usage?.today.percent).toBeCloseTo(40 / 3)
   })
 
+  it('counts only this window in today’s share when the week reset after midnight', () => {
+    const windowStart = DAY_START + 15 * HOUR // reset at 18:00 local, today
+    const entries = [entry('before-reset', windowStart - HOUR), entry('after-reset', windowStart)]
+    const usage = computeUsage({
+      ...base,
+      dayStart: DAY_START,
+      entries,
+      weekly: weekly({ utilization: 2, windowStartedAt: windowStart }),
+    })
+    expect(usage?.today).toEqual({ tokens: 2000, percent: 2 })
+    expect(usage?.week).toEqual({ tokens: 1000, percent: 2 })
+  })
+
   it('reports no percentage without the weekly usage', () => {
     const usage = computeUsage({ ...base, dayStart: DAY_START, entries: [entry('a', NOW - HOUR)] })
     expect(usage?.today.percent).toBeNull()

@@ -47,12 +47,15 @@ export const computeUsage = ({
   dayStart,
 }: UsageInput): ClaudeUsage | null => {
   if (!hasJsonl && !weekly) return null
-  const weekTokens = tokensSince(entries, weekStartOf(weekly, now), now)
+  const weekStart = weekStartOf(weekly, now)
+  const weekTokens = tokensSince(entries, weekStart, now)
   const dayTokens = tokensSince(entries, dayStart, now)
   const weekPercent = weekly?.utilization ?? null
   if (weekTokens === 0 && !weekPercent) return null
 
-  const dayPercent = dayShare(weekPercent, dayTokens, weekTokens)
+  // On the day the week resets, tokens before the reset belong to the previous week's limit
+  const dayInWeekTokens = weekStart > dayStart ? weekTokens : dayTokens
+  const dayPercent = dayShare(weekPercent, dayInWeekTokens, weekTokens)
   return {
     today: { tokens: hasJsonl ? dayTokens : null, percent: dayPercent },
     week: { tokens: hasJsonl ? weekTokens : null, percent: weekPercent },
